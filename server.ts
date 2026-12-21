@@ -5,6 +5,9 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { attachLudoWebSocketServer, getActiveLudoRoomCount } from './server/ludoServer.ts';
+import { createCasinoApiRouter } from './server/casinoApi.ts';
+import { getStorageMode } from './server/db/neonStore.ts';
+import { getWalletMode } from './server/auth.ts';
 
 dotenv.config();
 
@@ -22,14 +25,27 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.use(express.json());
+app.use(
+  express.json({
+    limit: '1mb',
+    verify: (req, _res, buf) => {
+      (req as express.Request & { rawBody?: string }).rawBody = buf.toString('utf8');
+    },
+  })
+);
+
+// Mount production-ready wallet, session & universal HMAC-SHA256 provably fair API
+app.use('/api/v1', createCasinoApiRouter());
 
 // Render health check endpoint
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
     service: 'hourdrop-studio-slots',
-    version: '3.0.0',
+    version: '4.0.0',
+    provablyFair: 'HMAC-SHA256',
+    storageMode: getStorageMode(),
+    walletMode: getWalletMode(),
     multiplayerRooms: getActiveLudoRoomCount(),
     games: [
       'iron-megaways',
@@ -45,11 +61,24 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// Game manifest endpoint for future hourdrop.online discovery
+// Game manifest endpoint for host crypto casino discovery
 app.get('/api/slots', (_req, res) => {
   res.status(200).json({
     provider: 'HourDrop Studio',
-    embedQueryParams: ['game', 'balance', 'currency', 'autostart', 'room'],
+    provablyFair: 'HMAC-SHA256',
+    apiEndpoints: {
+      meta: '/api/v1/meta',
+      demoSession: 'POST /api/v1/session/demo',
+      hostLaunch: 'POST /api/v1/session/launch',
+      wallet: 'GET /api/v1/wallet',
+      bet: 'POST /api/v1/bet',
+      fairness: 'GET /api/v1/fairness',
+      updateClientSeed: 'POST /api/v1/fairness/client-seed',
+      rotateSeed: 'POST /api/v1/fairness/rotate',
+      verify: 'POST /api/v1/fairness/verify',
+      rounds: 'GET /api/v1/rounds',
+    },
+    embedQueryParams: ['game', 'token', 'balance', 'currency', 'autostart', 'room'],
     websocketEndpoints: { ludo: '/ws/ludo' },
     games: [
       { id: 'iron-megaways', title: 'Iron Verdict', pattern: 'megaways', grid: '6x(2-7)+Tracker', maxWin: '20000x' },

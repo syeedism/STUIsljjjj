@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Play, RotateCcw, Film, ArrowRight, Trophy } from 'lucide-react';
+import { Play, RotateCcw, Film, ArrowRight, Trophy, ShieldCheck } from 'lucide-react';
 import { SLOT_CATALOG } from '../games/catalog';
 import { GameId, SpinHistoryEntry } from '../games/types';
 import { HourDropLogo } from './HourDropLogo';
 import { SlotPosterArt } from './SlotPosterArt';
+import { UniversalFairnessModal } from './UniversalFairnessModal';
 
 interface LobbyViewProps {
   balance: number;
@@ -27,6 +28,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
   onRefillBalance,
 }) => {
   const [filter, setFilter] = useState<FilterKey>('all');
+  const [showFairness, setShowFairness] = useState(false);
   const filteredSlots = SLOT_CATALOG.filter((s) => filter === 'all' || s.filterGroup === filter);
   const showKeno = filter === 'all' || filter === 'keno';
   const showBoard = filter === 'all' || filter === 'board';
@@ -54,6 +56,15 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             >
               <Film className="w-3.5 h-3.5" />
               <span>Logo Intro</span>
+            </button>
+            <button
+              type="button"
+              data-testid="lobby-fairness-button"
+              onClick={() => setShowFairness(true)}
+              className="text-emerald-300 hover:text-emerald-200 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Provably Fair</span>
             </button>
           </nav>
 
@@ -474,6 +485,8 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
       <footer className="border-t border-white/8 py-6 px-5 text-center text-xs text-slate-500">
         HourDrop Studio · Free-play demo credits · Ready for hourdrop.online integration
       </footer>
+
+      {showFairness && <UniversalFairnessModal onClose={() => setShowFairness(false)} />}
     </div>
   );
 };

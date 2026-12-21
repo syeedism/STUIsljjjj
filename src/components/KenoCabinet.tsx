@@ -5,6 +5,7 @@ import {
   Info,
   Lock,
   Play,
+  ShieldCheck,
   Shuffle,
   Sparkles,
   Trash2,
@@ -34,6 +35,7 @@ import { HourDropLogo } from './HourDropLogo';
 import { ParticleCanvas, ParticleCanvasHandle } from './ParticleCanvas';
 import { HistoryModal } from './SlotModals';
 import { TransformerGoldenBall } from './TransformerGoldenBall';
+import { UniversalFairnessModal } from './UniversalFairnessModal';
 
 interface KenoCabinetProps {
   balance: number;
@@ -92,6 +94,7 @@ export const KenoCabinet: React.FC<KenoCabinetProps> = ({
   const [shake, setShake] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [showFairness, setShowFairness] = useState(false);
 
   const timersRef = useRef<number[]>([]);
   const particlesRef = useRef<ParticleCanvasHandle | null>(null);
@@ -401,7 +404,7 @@ export const KenoCabinet: React.FC<KenoCabinetProps> = ({
 
   return (
     <div
-      className="h-screen w-screen overflow-hidden flex flex-col select-none relative"
+      className="h-[100dvh] w-screen overflow-hidden flex flex-col select-none relative"
       style={{
         backgroundColor: '#090b10',
         backgroundImage:
@@ -441,13 +444,13 @@ export const KenoCabinet: React.FC<KenoCabinetProps> = ({
       <ParticleCanvas ref={particlesRef} />
 
       {/* Shared Top Bar */}
-      <header className="h-12 shrink-0 px-3 sm:px-5 flex items-center justify-between gap-3 border-b border-white/10 bg-black/65 z-20">
+      <header className="h-11 shrink-0 px-3 sm:px-5 flex items-center justify-between gap-3 border-b border-white/10 bg-black/65 z-20">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onBackToLobby}
             aria-label="Back to lobby"
-            className="h-8 px-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/12 text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-7 px-2 rounded-lg border border-white/15 bg-white/5 hover:bg-white/12 text-xs font-semibold text-white flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <HourDropLogo size={20} />
@@ -497,6 +500,16 @@ export const KenoCabinet: React.FC<KenoCabinetProps> = ({
           </span>
           <button
             type="button"
+            onClick={() => setShowFairness(true)}
+            aria-label="Open provably fair verifier"
+            data-testid="keno-fairness-button"
+            className="h-8 px-2.5 rounded-lg border border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Fair</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setShowHistory(true)}
             aria-label="Open activity history"
             className="h-8 w-8 rounded-lg border border-white/12 bg-white/5 hover:bg-white/12 text-slate-200 flex items-center justify-center cursor-pointer"
@@ -524,11 +537,11 @@ export const KenoCabinet: React.FC<KenoCabinetProps> = ({
 
       {/* Main Keno Stage */}
       <main
-        className={`flex-1 min-h-0 flex flex-col items-center justify-center px-2.5 sm:px-4 py-2 overflow-y-auto relative z-10 ${
+        className={`flex-1 min-h-0 flex flex-col items-center justify-start sm:justify-center px-2.5 sm:px-4 py-2 overflow-y-auto relative z-10 ${
           shake ? 'anim-cabinet-shake' : ''
         }`}
       >
-        <div className="w-full max-w-[760px] flex flex-col gap-2">
+        <div className="w-full max-w-[760px] flex flex-col gap-1.5 sm:gap-2 my-auto">
           {/* Top Control Row: Title + Tile Size (20/30/40/50/60/70) + Mode Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -823,110 +836,117 @@ export const KenoCabinet: React.FC<KenoCabinetProps> = ({
               })}
             </div>
           </div>
-        </div>
-      </main>
-
-      {/* Unified Bottom Control Dock */}
-      <footer className="shrink-0 border-t border-white/10 bg-[#0d0f14]/95 px-3 sm:px-5 py-2.5 z-20">
-        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onToggleTurbo}
-              aria-label={turbo ? 'Disable turbo mode' : 'Enable turbo mode'}
-              className={`h-10 w-10 sm:h-11 sm:w-11 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
-                turbo
-                  ? 'border-[#38bdf8] bg-[#38bdf8]/20 text-[#38bdf8]'
-                  : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10'
-              }`}
-            >
-              <Zap className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              disabled={isDrawing}
-              onClick={() => handleModeChange(mode === 'bonus' ? 'standard' : 'bonus')}
-              className={`h-10 sm:h-11 px-3 sm:px-4 rounded-xl font-display text-sm sm:text-base font-extrabold tracking-wide flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-transform active:scale-95 disabled:opacity-45 ${
-                mode === 'bonus'
-                  ? 'bg-[#f2b824] text-[#140e06]'
-                  : 'border border-[#f2b824]/50 bg-[#f2b824]/15 text-[#fef08a]'
-              }`}
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>{mode === 'bonus' ? 'GOLDEN ON' : 'BONUS MODE'}</span>
-            </button>
-          </div>
-
-          <div className="flex items-center gap-4 sm:gap-7">
-            <div className="leading-tight">
-              <div className="text-[10px] sm:text-[11px] text-slate-400">BALANCE</div>
-              <div data-testid="balance-display" className="font-mono text-sm sm:text-lg font-bold text-white tabular-nums">
-                ${balance.toFixed(2)}
-              </div>
-            </div>
-            <div className="leading-tight min-w-[68px]">
-              <div className="text-[10px] sm:text-[11px] text-slate-400">WIN</div>
-              <div
-                data-testid="win-display"
-                className="font-mono text-sm sm:text-lg font-bold tabular-nums"
-                style={{ color: displayedWin > 0 ? '#f2b824' : '#64748b' }}
-              >
-                ${displayedWin.toFixed(2)}
-              </div>
-            </div>
-            <div className="flex items-center gap-1.5 rounded-xl border border-white/12 bg-black/45 px-1.5 py-1">
+          {/* Direct Under-Board Action Bar: Bet + Place Bet / Draw + Bonus + Balance */}
+          <div
+            className="w-full rounded-xl border border-white/15 bg-[#0e121a]/95 px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-xl"
+            data-testid="keno-action-bar"
+          >
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                disabled={isDrawing || bet <= BET_STEPS[0]}
-                onClick={() => adjustBet(-1)}
-                aria-label="Decrease bet"
-                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/8 hover:bg-white/16 flex items-center justify-center disabled:opacity-35 cursor-pointer"
+                onClick={onToggleTurbo}
+                aria-label={turbo ? 'Disable turbo mode' : 'Enable turbo mode'}
+                className={`h-9 w-9 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                  turbo
+                    ? 'border-[#38bdf8] bg-[#38bdf8]/20 text-[#38bdf8]'
+                    : 'border-white/12 bg-white/5 text-slate-300 hover:bg-white/10'
+                }`}
               >
-                <ChevronDown className="w-4 h-4" />
+                <Zap className="w-4 h-4" />
               </button>
-              <div className="px-2 text-center leading-tight min-w-[54px]">
-                <div className="text-[9px] text-slate-400">BET</div>
-                <div data-testid="bet-display" className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">
-                  ${bet.toFixed(2)}
+              <button
+                type="button"
+                disabled={isDrawing}
+                onClick={() => handleModeChange(mode === 'bonus' ? 'standard' : 'bonus')}
+                className={`h-9 px-2.5 rounded-lg font-display text-xs sm:text-sm font-extrabold tracking-wide flex items-center gap-1 whitespace-nowrap cursor-pointer transition-transform active:scale-95 disabled:opacity-45 ${
+                  mode === 'bonus'
+                    ? 'bg-[#f2b824] text-[#140e06]'
+                    : 'border border-[#f2b824]/50 bg-[#f2b824]/15 text-[#fef08a]'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{mode === 'bonus' ? 'GOLDEN ON' : 'BONUS'}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-3 sm:gap-5">
+              <div className="leading-tight hidden sm:block">
+                <div className="text-[9px] text-slate-400">BALANCE</div>
+                <div data-testid="balance-display" className="font-mono text-xs sm:text-sm font-bold text-white tabular-nums">
+                  ${balance.toFixed(2)}
                 </div>
               </div>
-              <button
-                type="button"
-                disabled={isDrawing || bet >= BET_STEPS[BET_STEPS.length - 1]}
-                onClick={() => adjustBet(1)}
-                aria-label="Increase bet"
-                className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg bg-white/8 hover:bg-white/16 flex items-center justify-center disabled:opacity-35 cursor-pointer"
-              >
-                <ChevronUp className="w-4 h-4" />
-              </button>
+              <div className="leading-tight min-w-[54px] hidden md:block">
+                <div className="text-[9px] text-slate-400">WIN</div>
+                <div
+                  data-testid="win-display"
+                  className="font-mono text-xs sm:text-sm font-bold tabular-nums"
+                  style={{ color: displayedWin > 0 ? '#f2b824' : '#64748b' }}
+                >
+                  ${displayedWin.toFixed(2)}
+                </div>
+              </div>
+              <div className="flex items-center gap-1 rounded-lg border border-white/12 bg-black/50 px-1 py-0.5">
+                <button
+                  type="button"
+                  disabled={isDrawing || bet <= BET_STEPS[0]}
+                  onClick={() => adjustBet(-1)}
+                  aria-label="Decrease bet"
+                  className="h-7 w-7 rounded-md bg-white/8 hover:bg-white/16 flex items-center justify-center disabled:opacity-35 cursor-pointer"
+                >
+                  <ChevronDown className="w-3.5 h-3.5" />
+                </button>
+                <div className="px-1.5 text-center leading-tight min-w-[48px]">
+                  <div className="text-[8px] text-slate-400 uppercase">Bet</div>
+                  <div data-testid="bet-display" className="font-mono text-xs font-bold text-white tabular-nums">
+                    ${bet.toFixed(2)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isDrawing || bet >= BET_STEPS[BET_STEPS.length - 1]}
+                  onClick={() => adjustBet(1)}
+                  aria-label="Increase bet"
+                  className="h-7 w-7 rounded-md bg-white/8 hover:bg-white/16 flex items-center justify-center disabled:opacity-35 cursor-pointer"
+                >
+                  <ChevronUp className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
-          </div>
 
-          <button
-            type="button"
-            data-testid="keno-play-button"
-            disabled={isDrawing}
-            onClick={playDraw}
-            aria-label="Draw keno balls"
-            className="h-12 w-12 sm:h-14 sm:w-14 rounded-full border-2 flex items-center justify-center shrink-0 transition-transform active:scale-92 disabled:opacity-60 cursor-pointer shadow-lg"
-            style={{
-              backgroundColor: mode === 'bonus' ? '#f2b824' : '#38bdf8',
-              borderColor: '#ffffff55',
-              color: mode === 'bonus' ? '#140e06' : '#04141f',
-              boxShadow:
-                mode === 'bonus'
-                  ? '0 0 26px -4px rgba(242,184,36,0.7)'
-                  : '0 0 26px -4px rgba(56,189,248,0.65)',
-            }}
-          >
-            {isDrawing ? (
-              <div className="h-5 w-5 rounded-full border-[3px] border-current border-t-transparent animate-spin" />
-            ) : (
-              <Play className="w-6 h-6 fill-current ml-0.5" />
-            )}
-          </button>
+            <button
+              type="button"
+              data-testid="keno-play-button"
+              disabled={isDrawing}
+              onClick={playDraw}
+              aria-label="Place bet and draw keno balls"
+              className="flex-1 sm:flex-initial min-w-[140px] h-10 px-4 rounded-lg font-display text-lg font-extrabold tracking-wide flex items-center justify-center gap-1.5 shrink-0 transition-transform active:scale-95 disabled:opacity-60 cursor-pointer shadow-lg"
+              style={{
+                backgroundColor: mode === 'bonus' ? '#f2b824' : '#38bdf8',
+                color: mode === 'bonus' ? '#140e06' : '#04141f',
+                boxShadow:
+                  mode === 'bonus'
+                    ? '0 0 22px -4px rgba(242,184,36,0.65)'
+                    : '0 0 22px -4px rgba(56,189,248,0.6)',
+              }}
+            >
+              {isDrawing ? (
+                <div className="h-4 w-4 rounded-full border-[2.5px] border-current border-t-transparent animate-spin" />
+              ) : (
+                <Play className="w-4 h-4 fill-current shrink-0" />
+              )}
+              <span className="whitespace-nowrap">
+                {isDrawing ? 'DRAWING…' : `PLACE BET ($${bet.toFixed(2)})`}
+              </span>
+            </button>
+          </div>
+          {/* Mobile balance / win micro-strip directly below bar */}
+          <div className="flex sm:hidden items-center justify-between px-1 text-[11px] font-mono">
+            <span className="text-slate-400">BAL <span className="text-white font-bold">${balance.toFixed(2)}</span></span>
+            <span className="text-slate-400">WIN <span className="font-bold" style={{ color: displayedWin > 0 ? '#f2b824' : '#64748b' }}>${displayedWin.toFixed(2)}</span></span>
+          </div>
         </div>
-      </footer>
+      </main>
 
       {/* Keno Rules & Payout Modal */}
       {showRules && (
@@ -1010,6 +1030,12 @@ export const KenoCabinet: React.FC<KenoCabinetProps> = ({
       )}
 
       {showHistory && <HistoryModal history={history} onClose={() => setShowHistory(false)} />}
+      {showFairness && (
+        <UniversalFairnessModal
+          defaultGameId="golden-keno"
+          onClose={() => setShowFairness(false)}
+        />
+      )}
     </div>
   );
 };

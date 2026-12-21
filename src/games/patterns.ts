@@ -1,5 +1,5 @@
-import { SLOT_MAP } from './catalog';
-import {
+import { SLOT_MAP } from './catalog.ts';
+import type {
   ArcadeDrumOutcome,
   DrumWinLine,
   HexCascadeStep,
@@ -18,7 +18,7 @@ import {
   VaultBaseOutcome,
   VaultOrb,
   VaultRespinState,
-} from './types';
+} from './types.ts';
 
 let uid = 1;
 function nextId(prefix: string): string {

@@ -54,7 +54,7 @@ export const Dice3D: React.FC<Dice3DProps> = ({
   return (
     <div
       className={`${dim} rounded-2xl border-2 relative flex items-center justify-center shadow-xl transition-transform ${
-        rolling ? 'animate-spin' : 'anim-keno-pop'
+        rolling ? 'anim-dice-tumble' : 'anim-keno-pop'
       }`}
       style={{
         background: 'linear-gradient(145deg, #fffdf7 0%, #f1e8d3 65%, #d6c5a3 100%)',

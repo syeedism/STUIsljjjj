@@ -432,6 +432,61 @@ body,
 .anim-tf-beam { animation: tfBeamDrop 0.55s ease-out forwards; }
 .anim-keno-strike { animation: kenoTileStrike 0.42s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
+/* ─── Snakes & Ladders Premium VFX ─── */
+@keyframes snTokenHop {
+  0% { transform: translateY(0) scale(1.06, 0.92); }
+  42% { transform: translateY(-48%) scale(0.92, 1.12); }
+  78% { transform: translateY(4%) scale(1.1, 0.9); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes snTileRipple {
+  0% { transform: scale(0.4); opacity: 0.95; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes snLadderFlow {
+  0% { stroke-dashoffset: 18; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes snTongueFlick {
+  0%, 72%, 100% { opacity: 0; transform: scaleX(0.2); }
+  78%, 92% { opacity: 1; transform: scaleX(1.15); }
+}
+@keyframes snDangerPulse {
+  0%, 100% { opacity: 0.28; transform: scale(0.9); }
+  50% { opacity: 0.72; transform: scale(1.32); }
+}
+@keyframes snFangSlash {
+  0% { transform: scale(0.35) rotate(-18deg); opacity: 0; }
+  30% { transform: scale(1.18) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.5) rotate(8deg); opacity: 0; }
+}
+@keyframes snSnakeFlash {
+  0%, 100% { filter: brightness(1); }
+  25%, 65% { filter: brightness(2.2) drop-shadow(0 0 4px #fef08a); }
+}
+@keyframes diceTumble3D {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(95deg) scale(1.12) translateY(-6px); }
+  50% { transform: rotate(190deg) scale(0.94) translateY(3px); }
+  75% { transform: rotate(285deg) scale(1.08) translateY(-4px); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes snEmberDrift {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  25% { opacity: 0.7; }
+  100% { transform: translateY(-28px) scale(1.1); opacity: 0; }
+}
+
+.anim-sn-hop { animation: snTokenHop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-sn-ripple { animation: snTileRipple 0.5s ease-out forwards; }
+.anim-sn-ladder-flow { animation: snLadderFlow 1.2s linear infinite; }
+.anim-sn-tongue { animation: snTongueFlick 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+.anim-sn-danger { animation: snDangerPulse 2.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.anim-sn-fang { animation: snFangSlash 0.55s ease-out forwards; }
+.anim-sn-flash { animation: snSnakeFlash 0.65s ease-in-out 2; }
+.anim-dice-tumble { animation: diceTumble3D 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite; }
+.anim-sn-ember { animation: snEmberDrift 3.6s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .anim-reel-drop,
   .anim-reel-bounce,
@@ -469,7 +524,16 @@ body,
   .anim-tf-morph,
   .anim-tf-ring,
   .anim-tf-beam,
-  .anim-keno-strike {
+  .anim-keno-strike,
+  .anim-sn-hop,
+  .anim-sn-ripple,
+  .anim-sn-ladder-flow,
+  .anim-sn-tongue,
+  .anim-sn-danger,
+  .anim-sn-fang,
+  .anim-sn-flash,
+  .anim-dice-tumble,
+  .anim-sn-ember {
     animation: none !important;
   }
 }

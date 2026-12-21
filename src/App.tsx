@@ -15,6 +15,8 @@ import { LudoCabinet } from './components/LudoCabinet';
 import { PatternSlotCabinet } from './components/PatternSlotCabinet';
 import { SnakesCabinet } from './components/SnakesCabinet';
 
+import { ensureCasinoSession } from './lib/casinoApiClient';
+
 type AppScreen = 'intro' | 'lobby' | 'game';
 
 export default function App() {
@@ -35,6 +37,16 @@ export default function App() {
   }, [persisted]);
 
   useEffect(() => {
+    const hasHostToken = new URLSearchParams(window.location.search).has('token');
+    ensureCasinoSession().then((session) => {
+      if (session && hasHostToken) {
+        setPersisted((prev) => ({
+          ...prev,
+          balance: Math.round(session.balance * 100) / 100,
+        }));
+      }
+    }).catch(() => undefined);
+
     emitHourDropEvent('HOURDROP_READY', {
       balance: persisted.balance,
       activeSlot: activeGameId,

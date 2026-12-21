@@ -1,4 +1,4 @@
-import { PatternSlotId, SlotDefinition } from './types';
+import type { PatternSlotId, SlotDefinition } from './types.ts';
 
 export const BET_STEPS = [0.2, 0.4, 0.6, 1, 2, 4, 6, 10, 20, 40, 100];
 
