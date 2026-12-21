@@ -1,0 +1,6 @@
+{
+  "name": "HourDrop Studio Slots",
+  "description": "Five signature high-volatility slot games by HourDrop Studio featuring DuelReels, Mystery Multipliers, Cluster Cascades, Expanding Wild Drops, and Golden Squares.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
