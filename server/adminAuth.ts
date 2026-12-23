@@ -5,11 +5,6 @@ const ADMIN_SIGNING_SECRET =
   process.env.CASINO_JWT_SECRET || crypto.randomBytes(32).toString('hex');
 
 const DEFAULT_ADMIN_USERNAME = 'syeedism';
-// Salted scrypt hash fallback so no plaintext password appears in source code.
-// Override in production via ADMIN_USERNAME and ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD) env vars.
-const DEFAULT_ADMIN_PASSWORD_HASH =
-  'hd_admin_salt_v1_9f4e:ea2f7cad69fcb5fe8d89ef4f2ffc2f9fae12b004d61b7d5b4b6200b9fffc10e94e3df32428955200154c7ffe2e1006c2c02df9a8c5535ec4da14da95cfeb0f91';
-
 const LOGIN_WINDOW_MS = 5 * 60 * 1000;
 const LOGIN_MAX_ATTEMPTS = 8;
 const attemptsByIp = new Map<string, { count: number; resetAt: number }>();
@@ -76,9 +71,8 @@ export function verifyAdminCredentials(username: string, password: string): bool
     const a = Buffer.from(password, 'utf8');
     const b = Buffer.from(envPlain, 'utf8');
     passMatch = a.length === b.length && crypto.timingSafeEqual(a, b);
-  } else {
-    passMatch = verifyPasswordScrypt(password, DEFAULT_ADMIN_PASSWORD_HASH);
   }
+  // With neither variable set, admin login is disabled.
 
   return userMatch && passMatch;
 }

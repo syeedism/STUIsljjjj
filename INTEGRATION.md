@@ -226,7 +226,9 @@ router.post('/database', verifyBridgeSignature, async (req, res) => {
 | `GET` | `/api/v1/admin/bridge` | Admin Bearer | Inspect bridge status & manifest inside Admin Console |
 | `POST` | `/api/v1/admin/bridge/handshake` | Admin Bearer | Re-run live permission handshake with the mother site |
 
-Retrying `POST /api/v1/bet` with the same `idempotencyKey` safely returns the original settled round with `"idempotentReplay": true` and never double-debits or consumes another nonce. All external webhook URLs must use public HTTPS endpoints in production (private/loopback/metadata IPs are blocked).
+Idempotency keys are scoped to the player. Retrying `POST /api/v1/bet` with the key of a settled round returns that round with `"idempotentReplay": true` without a new debit (without a local or host round store, this replay memory is in-process and is lost on restart). A retry of a bet that was refunded runs as a new bet with new wallet keys. Your wallet endpoint **must** dedupe on `idempotencyKey`, because a failed payout is retried with the same key.
+
+`/api/v1/bet` accepts base-game spins and keno only: client-sent bonus flags and multipliers are ignored, and `snakes-ladders` / `ludo-arena` bets are rejected until the server tracks their game state. All external webhook URLs must use public HTTPS endpoints in production (private/loopback/metadata IPs are blocked).
 
 ---
 

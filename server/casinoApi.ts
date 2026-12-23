@@ -30,6 +30,7 @@ import {
   evaluateServerGameRound,
   type SupportedGameId,
 } from './gameEngineServer.ts';
+import { sanitizeBetParams } from './betParams.ts';
 import {
   bridgeDbGetRounds,
   bridgeDbRecordRound,
@@ -71,9 +72,12 @@ const PROVIDER_GAME_CATALOG = [
   { id: 'poker-arena', title: 'Phenom Poker Room', category: 'poker', engine: 'multi-table-poker', grid: 'Cash + MTT Tables', maxWin: 'Uncapped' },
 ] as const;
 
-// Lightweight bounded idempotency cache for host-DB delegated bets so retries never double-debit
+// Bets being settled, or whose payout needs manual reconciliation (user-scoped keys)
+const openBets = new Set<string>();
+
+// Bounded replay cache for bets whose proof is not stored locally
 const hostIdempotencyCache = new Map<string, { round: GameRoundRecord; balance: number; ts: number }>();
-const HOST_IDEMPOTENCY_MAX = 500;
+const HOST_IDEMPOTENCY_MAX = 5000;
 
 function rememberHostRound(cacheKey: string, round: GameRoundRecord, balance: number) {
   if (hostIdempotencyCache.size >= HOST_IDEMPOTENCY_MAX) {
@@ -923,7 +927,6 @@ export function createCasinoApiRouter() {
       typeof req.body?.idempotencyKey === 'string' && req.body.idempotencyKey.trim().length > 0
         ? req.body.idempotencyKey.trim().slice(0, 128)
         : `bet_${crypto.randomUUID()}`;
-    const gameParams = typeof req.body?.params === 'object' && req.body.params ? req.body.params : {};
 
     if (!SUPPORTED_GAME_IDS.includes(gameId)) {
       res.status(400).json({ error: 'Unsupported gameId' });
@@ -934,9 +937,24 @@ export function createCasinoApiRouter() {
       return;
     }
 
-    // Idempotent retry check
+    let gameParams: Record<string, unknown>;
+    try {
+      gameParams = sanitizeBetParams(gameId, req.body?.params);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Invalid bet parameters' });
+      return;
+    }
+
+    // Keys are scoped to the player. Claim the key before any await so two copies cannot both run.
     const cacheKey = `${session.userId}:${idempotencyKey}`;
-    if (scopes.database) {
+    if (openBets.has(cacheKey)) {
+      res.status(409).json({ error: 'This bet is already being processed' });
+      return;
+    }
+    openBets.add(cacheKey);
+
+    // Idempotent retry check
+    {
       const cached = hostIdempotencyCache.get(cacheKey);
       if (cached) {
         res.json({
@@ -963,8 +981,9 @@ export function createCasinoApiRouter() {
         });
         return;
       }
-    } else if (!strictHostOnly) {
-      const existingRound = await getRoundByIdempotencyKey(session.userId, idempotencyKey);
+    }
+    if (!scopes.database && !strictHostOnly) {
+      const existingRound = await getRoundByIdempotencyKey(session.userId, cacheKey);
       if (existingRound) {
         const w = await getWalletBalance(session.userId, session.currency);
         res.json({
@@ -993,6 +1012,7 @@ export function createCasinoApiRouter() {
       }
     }
 
+    // Wallet keys are unique per execution, so no settlement can reuse an earlier debit.
     const roundId = `rnd_${crypto.randomUUID()}`;
     let balanceAfterDebit = 0;
 
@@ -1005,7 +1025,7 @@ export function createCasinoApiRouter() {
             externalUserId: session.externalUserId,
             currency: session.currency,
             amount,
-            idempotencyKey: `debit_${idempotencyKey}`,
+            idempotencyKey: `debit_${roundId}`,
             roundId,
             gameId,
           },
@@ -1020,17 +1040,19 @@ export function createCasinoApiRouter() {
           currency: session.currency,
           txType: 'bet',
           delta: -amount,
-          idempotencyKey: `debit_${idempotencyKey}`,
+          idempotencyKey: `debit_${roundId}`,
           roundId,
           metadata: { gameId },
         });
         balanceAfterDebit = debit.balance;
       }
     } catch (err) {
+      openBets.delete(cacheKey);
       respondBridgeFailure(res, err, 'Mother casino wallet debit failed. Bet was not placed.');
       return;
     }
 
+    let settled = false;
     try {
       // 2. Consume next Provably Fair seed/nonce (Mother Site if connected, else local Demo)
       let seedId: string;
@@ -1046,7 +1068,7 @@ export function createCasinoApiRouter() {
             externalUserId: session.externalUserId,
             gameId,
             roundId,
-            idempotencyKey,
+            idempotencyKey: `fair_${roundId}`,
           },
           target
         );
@@ -1080,9 +1102,9 @@ export function createCasinoApiRouter() {
         gameParams,
       });
 
-      // 3. Atomic payout credit if won > 0
+      // 3. Payout. Once an outcome exists the stake is never refunded.
       let finalBalance = balanceAfterDebit;
-      if (evaluated.win > 0) {
+      const creditWin = async () => {
         if (scopes.wallet && session.externalUserId && target) {
           const credit = await bridgeWalletAction(
             {
@@ -1090,7 +1112,7 @@ export function createCasinoApiRouter() {
               externalUserId: session.externalUserId,
               currency: session.currency,
               amount: evaluated.win,
-              idempotencyKey: `win_${idempotencyKey}`,
+              idempotencyKey: `win_${roundId}`,
               roundId,
               gameId,
             },
@@ -1103,14 +1125,27 @@ export function createCasinoApiRouter() {
             currency: session.currency,
             txType: 'win',
             delta: evaluated.win,
-            idempotencyKey: `win_${idempotencyKey}`,
+            idempotencyKey: `win_${roundId}`,
             roundId,
             metadata: { gameId, multiplier: evaluated.multiplier },
           });
           finalBalance = credit.balance;
         }
+      };
+      if (evaluated.win > 0) {
+        try {
+          // Same wallet key on the retry, so a credit that already landed is not repeated
+          await creditWin().catch(() => creditWin());
+        } catch (err) {
+          settled = true; // leave the key in openBets so it cannot be replayed
+          console.error(
+            `PAYOUT NEEDS RECONCILIATION round=${roundId} user=${session.userId} win=${evaluated.win} ${session.currency}`,
+            err
+          );
+          res.status(502).json({ error: 'Payout is pending confirmation', roundId });
+          return;
+        }
       }
-
       // 4. Persist round proof (Mother Site DB when connected — ZERO local DB write!)
       const roundRecord: GameRoundRecord = {
         id: roundId,
@@ -1128,24 +1163,26 @@ export function createCasinoApiRouter() {
         params: gameParams,
         outcome: evaluated.outcome,
         status: 'settled',
-        idempotencyKey,
+        idempotencyKey: cacheKey,
         createdAt: new Date().toISOString(),
       };
 
-      if (scopes.database && session.externalUserId && target) {
-        await bridgeDbRecordRound(
-          {
-            externalUserId: session.externalUserId,
-            round: roundRecord,
-          },
-          target
-        );
+      try {
+        if (scopes.database && session.externalUserId && target) {
+          rememberHostRound(cacheKey, roundRecord, finalBalance);
+          await bridgeDbRecordRound({ externalUserId: session.externalUserId, round: roundRecord }, target);
+        } else if (!strictHostOnly) {
+          await recordGameRound(roundRecord);
+        } else {
+          // Operator did not grant the database scope: nothing to persist
+          rememberHostRound(cacheKey, roundRecord, finalBalance);
+        }
+      } catch (err) {
+        console.error(`ROUND NOT RECORDED round=${roundId}`, err);
         rememberHostRound(cacheKey, roundRecord, finalBalance);
-      } else if (!strictHostOnly) {
-        await recordGameRound(roundRecord);
-      } else {
-        throw new Error('HOST_DISCONNECTED');
       }
+      settled = true;
+      openBets.delete(cacheKey);
 
       res.json({
         roundId,
@@ -1169,8 +1206,12 @@ export function createCasinoApiRouter() {
           database: scopes.database ? 'host' : 'local',
         },
       });
-    } catch {
-      // Automatic refund on engine / fairness / DB error so players never lose debited funds
+    } catch (err) {
+      if (settled) {
+        console.error(`Response failed after settlement round=${roundId}`, err);
+        return;
+      }
+      // Refund when no outcome could be produced (fairness or engine failure)
       try {
         if (scopes.wallet && session.externalUserId && target) {
           await bridgeWalletAction(
@@ -1179,7 +1220,7 @@ export function createCasinoApiRouter() {
               externalUserId: session.externalUserId,
               currency: session.currency,
               amount,
-              idempotencyKey: `refund_${idempotencyKey}`,
+              idempotencyKey: `refund_${roundId}`,
               roundId,
               gameId,
             },
@@ -1191,7 +1232,7 @@ export function createCasinoApiRouter() {
             currency: session.currency,
             txType: 'refund',
             delta: amount,
-            idempotencyKey: `refund_${idempotencyKey}`,
+            idempotencyKey: `refund_${roundId}`,
             roundId,
             metadata: { gameId, reason: 'settlement_error' },
           });
@@ -1199,6 +1240,7 @@ export function createCasinoApiRouter() {
       } catch {
         // fail silently after internal refund attempt
       }
+      openBets.delete(cacheKey);
       res.status(strictHostOnly ? 503 : 500).json({
         error: 'Mother casino connection interrupted; bet refunded.',
         disconnected: strictHostOnly,
