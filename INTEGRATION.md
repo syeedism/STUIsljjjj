@@ -1,6 +1,40 @@
-# HourDrop Studio — Real-Money Crypto Casino & Neon PostgreSQL Integration Guide
+# HourDrop Studio — Stateless Game Provider & Multi-Operator API Guide
 
-HourDrop Studio ships all 8 games with a server-authoritative **HMAC-SHA256 Provably Fair engine**, an atomic **Neon PostgreSQL wallet ledger**, and an optional **seamless host wallet webhook bridge** designed for deployment on **Render** and embedding inside `hourdrop.online`.
+HourDrop Studio operates as a **standalone Game Provider** with **zero database required**:
+- **Direct visitors** land in pure in-memory **Demo Mode** (no database setup needed).
+- **Authorized mother casinos** connect via API key + HMAC-SHA256 signature (`/api/v1/provider/*`) and bind their own **wallet**, **provably fair engine**, and **database**.
+- While a mother casino session is connected, every bet, seed, balance check, and round record stays **strictly locked** to that mother casino's API and pauses cleanly (never switching to demo balance) if disconnected or revoked.
+
+---
+
+## 0. Multi-Operator Provider Endpoints
+
+| Method | Endpoint | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/provider/games` | Public | Complete catalog of all 9 games, launch URL & SDK metadata |
+| `POST` | `/api/v1/provider/handshake` | `X-HourDrop-API-Key` + HMAC v2 | Verify authority & test two-way callback reachability before launching players |
+| `POST` | `/api/v1/provider/session/launch` | `X-HourDrop-API-Key` + HMAC v2 | Launch a locked real-money session bound to the mother site's wallet, fairness & DB |
+
+**Authorizing Mother Casinos (Zero DB):**
+- **Live (Admin Console):** Open **Admin → Operators**, enter the mother casino name, HTTPS callback base URL, allowed website origins, and scope checkboxes (`Wallet`, `Fairness`, `Database`), then click **Issue API Key**. Copy the one-time API Secret.
+- **Permanent on Render:** Set `PROVIDER_OPERATORS_JSON` as a JSON array of operators in Render Environment Variables (see `.env.example`). No `DATABASE_URL` needed!
+
+**Required Launch Headers:**
+- `X-HourDrop-API-Key: <operator-api-key>`
+- `X-HourDrop-Signature-V2: t=<unix_ms>,v1=<HMAC_SHA256(apiSecret, timestamp + "." + rawBody)>`
+
+**Launch Body (`POST /api/v1/provider/session/launch`):**
+```json
+{
+  "userId": "player_42",
+  "username": "CryptoKing",
+  "currency": "USDT",
+  "gameId": "iron-megaways",
+  "callbackBaseUrl": "https://mother-casino.com/api/hourdrop",
+  "permissions": { "wallet": true, "fairness": true, "database": true }
+}
+```
+Response returns `{ token, launchUrl, sessionMode: "provider", strictHostOnly: true, operatorName, balance, scopes, modes }`.
 
 ---
 
@@ -16,31 +50,18 @@ HourDrop Studio ships all 8 games with a server-authoritative **HMAC-SHA256 Prov
 | `golden-keno` | Golden Keno | 20/30/40/50/60/70 tiles + Golden Bonus Ball |
 | `snakes-ladders` | Snakes & Ladders | 10×10 board, Classic/Viper/Inferno, Shields & Cash Out |
 | `ludo-arena` | Ludo Arena | 15×15 board with real-time WebSocket multiplayer (`/ws/ludo`) |
+| `poker-arena` | Phenom Poker Room | Multi-table Texas Hold'em + MTT Tournaments (`/ws/poker`) |
 
 ---
 
-## 2. Neon PostgreSQL Setup on Render
+## 2. Optional Local Database (Only if NOT Running Pure Provider Mode)
 
-1. Create a **Neon PostgreSQL** project and copy the pooled connection string (`sslmode=require`).
-2. In your **Render Web Service**, configure these Environment Variables:
-   - `DATABASE_URL` — Neon PostgreSQL connection string (`postgresql://...neon.tech/neondb?sslmode=require`)
+`DATABASE_URL` is **completely optional**. If you ever want local round storage on this server instead of delegating to mother casinos, create a Neon PostgreSQL database and run `npm run db:migrate`. Otherwise, leave `DATABASE_URL` blank on Render and use:
    - `CASINO_JWT_SECRET` — Strong random string (e.g. `openssl rand -hex 32`)
-   - `WALLET_WEBHOOK_SECRET` — Shared HMAC-SHA256 secret between `hourdrop.online` and this service
-   - `WALLET_WEBHOOK_URL` — *(Optional)* Seamless wallet webhook endpoint on your main casino backend
-   - `ALLOWED_ORIGINS` — Comma-separated allowlist (e.g. `https://hourdrop.online,https://www.hourdrop.online`)
-   - `MIN_BET` — Minimum wager (`0.1`)
-   - `MAX_BET` — Maximum wager (`10000`)
-3. Run the idempotent schema migration once (also configured automatically via `preDeployCommand` in `render.yaml`):
-   ```bash
-   npm run db:migrate
-   ```
-   This creates:
-   - `hd_users` — Host user mapping (`external_user_id`, currency)
-   - `hd_wallets` — `NUMERIC(20,8)` balances with `CHECK (balance >= 0)`
-   - `hd_wallet_ledger` — Double-entry ledger with `idempotency_key UNIQUE`
-   - `hd_fairness_seeds` — Committed server seed hash, client seed, nonce, revealed seed
-   - `hd_game_rounds` — Permanent round proof records for every game
-   - `hd_ludo_rooms` — Multiplayer room snapshot metadata
+   - `PROVIDER_OPERATORS_JSON` — JSON array of authorized mother casino operators (permanent across deploys)
+   - `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` — Salted `scrypt` admin console credentials
+   - `ALLOWED_ORIGINS` — Optional comma-separated global CORS allowlist (each operator also brings its own allowed origins)
+   - `MIN_BET` / `MAX_BET` — Stake boundaries (`0.1` / `10000`)
 
 ---
 
@@ -52,7 +73,7 @@ Your main crypto casino backend creates a signed launch request to:
 
 **Headers:**
 - `Content-Type: application/json`
-- `X-HourDrop-Signature: sha256=<hex HMAC-SHA256 of raw request body using WALLET_WEBHOOK_SECRET>`
+- `X-HourDrop-Signature-V2: t=<ms>,v1=<hex HMAC_SHA256(secret, timestamp + "." + rawBody)>` *(recommended)* or `X-HourDrop-Signature: sha256=<hex HMAC_SHA256(secret, rawBody)>`
 
 **Body:**
 ```json
@@ -60,7 +81,12 @@ Your main crypto casino backend creates a signed launch request to:
   "userId": "user_98421",
   "username": "CryptoKing",
   "currency": "USDT",
-  "balance": 250.00
+  "balance": 250.00,
+  "permissions": {
+    "wallet": true,
+    "fairness": true,
+    "database": true
+  }
 }
 ```
 
@@ -69,51 +95,114 @@ Your main crypto casino backend creates a signed launch request to:
 {
   "token": "<bearer-session-token>",
   "currency": "USDT",
-  "balance": 250.00
+  "balance": 250.00,
+  "scopes": { "wallet": true, "fairness": true, "database": true },
+  "modes": { "wallet": "host", "fairness": "host", "database": "host" }
 }
 ```
 
-### Embedding in `hourdrop.online`
-Open the game in an iframe (or redirect) passing the session token and optional target game / Ludo room:
+### Embedding with the Drop-In JavaScript SDK (`hourdrop-sdk.js`)
 ```html
-<iframe
-  src="https://<your-render-service>.onrender.com/?game=iron-megaways&token=<bearer-session-token>"
-  allow="autoplay; fullscreen"
-  style="width:100%;height:100vh;border:0;"
-></iframe>
+<script src="https://<your-render-service>.onrender.com/hourdrop-sdk.js"></script>
+<div id="hourdrop-game" style="width:100%;height:720px;"></div>
+<script>
+  HourDropSDK.mount({
+    container: '#hourdrop-game',
+    baseUrl: 'https://<your-render-service>.onrender.com',
+    game: 'iron-megaways',
+    token: '<bearer-session-token>',
+    onBalanceUpdate: (data) => console.log('Balance:', data.balance),
+    onSpinResult: (data) => console.log('Round settled:', data)
+  });
+</script>
 ```
 - The client reads `?token=...`, immediately removes it from the browser address bar via `history.replaceState`, and keeps the token strictly in JS memory (never `localStorage` or `sessionStorage`).
-- For multiplayer Ludo invites, append `&room=ABCD`.
+- For multiplayer Ludo invites, pass `room: 'ABCD'`.
 
 ---
 
-## 4. Seamless Host Wallet Webhook Contract (Optional)
+## 4. Universal Mother-Site Bridge Contract (`/handshake`, `/wallet`, `/fairness`, `/database`)
 
-If `WALLET_WEBHOOK_URL` is configured, HourDrop Studio calls your main wallet server instead of relying solely on the local Neon wallet balance.
+When `HOST_CASINO_API_URL` and `HOST_CASINO_SECRET` are configured, HourDrop Studio checks which subsystems your mother website permits and automatically delegates ONLY those subsystems. Every outgoing POST request is signed with:
+- `X-HourDrop-Timestamp: <unix_ms>`
+- `X-HourDrop-Signature-V2: t=<unix_ms>,v1=<HMAC_SHA256(secret, timestamp + "." + rawBody)>`
+- `X-HourDrop-Signature: sha256=<HMAC_SHA256(secret, rawBody)>`
+- `Idempotency-Key: <unique-key>`
 
-Every POST request includes:
-- `Content-Type: application/json`
-- `X-HourDrop-Signature: <hex HMAC-SHA256 of raw JSON body using WALLET_WEBHOOK_SECRET>`
+### Minimal Express Reference Adapter on Your Mother Casino Server
 
-**Payload:**
-```json
-{
-  "action": "debit",
-  "externalUserId": "user_98421",
-  "currency": "USDT",
-  "amount": 10.00,
-  "roundId": "uuid",
-  "gameId": "golden-keno",
-  "idempotencyKey": "uuid"
+```js
+import crypto from 'node:crypto';
+import express from 'express';
+
+const router = express.Router();
+const SECRET = process.env.HOST_CASINO_SECRET;
+
+function verifyBridgeSignature(req, res, next) {
+  const sigV2 = req.get('X-HourDrop-Signature-V2') || '';
+  const parts = Object.fromEntries(sigV2.split(',').map((kv) => kv.split('=')));
+  const ts = Number(parts.t);
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > 5 * 60_000) {
+    return res.status(401).json({ ok: false, error: 'Stale signature' });
+  }
+  const expected = crypto.createHmac('sha256', SECRET).update(`${ts}.${req.rawBody}`).digest('hex');
+  const a = Buffer.from(parts.v1 || '', 'hex');
+  const b = Buffer.from(expected, 'hex');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ ok: false, error: 'Invalid signature' });
+  }
+  next();
 }
-```
-Supported `action` values: `balance`, `debit`, `credit`, `refund`.
 
-**Expected JSON Response (`200 OK`):**
-```json
-{ "ok": true, "balance": 240.00 }
+// 1. Permission handshake (toggle any scope to false to keep it local on HourDrop)
+router.post('/handshake', verifyBridgeSignature, (req, res) => {
+  res.json({
+    permitted: true,
+    siteName: 'My Mother Casino',
+    scopes: { wallet: true, fairness: true, database: true },
+  });
+});
+
+// 2. Seamless wallet actions: balance | debit | credit | refund
+router.post('/wallet', verifyBridgeSignature, async (req, res) => {
+  const { action, externalUserId, currency, amount, idempotencyKey, roundId, gameId } = req.body;
+  // Use DB transaction + UNIQUE(idempotencyKey) in your casino DB:
+  // If insufficient funds on debit, return HTTP 402: { ok: false, error: 'INSUFFICIENT_FUNDS' }
+  res.json({ ok: true, balance: 240.00 });
+});
+
+// 3. Provably fair actions: get_seed | update_client_seed | rotate_seed | consume_seed
+// On consume_seed, return EITHER `serverSeed` (so HourDrop verifies & evaluates identically)
+// OR `randomFloats: number[]` in [0, 1) if your site keeps its serverSeed strictly private.
+router.post('/fairness', verifyBridgeSignature, async (req, res) => {
+  const { action, externalUserId, clientSeed } = req.body;
+  if (action === 'consume_seed') {
+    return res.json({
+      ok: true,
+      seedId: 'seed_1',
+      serverSeed: '<active-server-seed>',
+      serverSeedHash: '<sha256-of-server-seed>',
+      clientSeed: '<player-client-seed>',
+      nonce: 42,
+    });
+  }
+  res.json({
+    ok: true,
+    active: { id: 'seed_1', serverSeedHash: '<sha256>', clientSeed: clientSeed || 'default', nonce: 42 },
+    revealed: [],
+  });
+});
+
+// 4. Database round persistence: record_round | get_rounds
+router.post('/database', verifyBridgeSignature, async (req, res) => {
+  const { action, externalUserId, round, limit } = req.body;
+  if (action === 'record_round') {
+    // INSERT round proof record with idempotencyKey UNIQUE
+    return res.json({ ok: true });
+  }
+  res.json({ ok: true, rounds: [] });
+});
 ```
-If your webhook returns `ok: false` or HTTP `4xx/5xx`, the bet is rejected (or refunded automatically on execution failure). All webhook URLs must use HTTPS public hosts in production (private/loopback/metadata IPs are rejected).
 
 ---
 
@@ -121,34 +210,29 @@ If your webhook returns `ok: false` or HTTP `4xx/5xx`, the bet is rejected (or r
 
 | Method | Endpoint | Auth | Purpose |
 |---|---|---|---|
-| `GET` | `/api/health` | Public | Health check, storage mode (`neon-postgres` / `memory-preview`), wallet mode |
+| `GET` | `/api/health` | Public | Health check, storage mode, wallet mode & active bridge modes |
+| `GET` | `/api/v1/bridge/manifest` | Public | Self-describing portable integration contract & scopes |
+| `GET` | `/api/v1/bridge/status` | Public | Read-only live bridge status (`host` vs `local`, zero secrets) |
 | `GET` | `/api/v1/meta` | Public | Supported games, bet limits, algorithm metadata |
 | `POST` | `/api/v1/session/demo` | Public | Create a free-play demo session |
-| `POST` | `/api/v1/session/launch` | HMAC header | Create a real-money player session |
-| `GET` | `/api/v1/wallet` | Bearer | Fetch balance and recent ledger entries |
+| `POST` | `/api/v1/session/launch` | HMAC header | Create a real-money player session with optional `permissions` |
+| `GET` | `/api/v1/wallet` | Bearer | Fetch balance (mother site or local) and ledger entries |
 | `POST` | `/api/v1/bet` | Bearer | Execute an atomic provably fair bet with `idempotencyKey` |
 | `GET` | `/api/v1/fairness` | Bearer | Fetch active `serverSeedHash`, `clientSeed`, `nonce` |
 | `POST` | `/api/v1/fairness/client-seed` | Bearer | Update player `clientSeed` |
 | `POST` | `/api/v1/fairness/rotate` | Bearer | Reveal previous `serverSeed` & commit a new pair |
 | `POST` | `/api/v1/fairness/verify` | Public | Re-verify any past round deterministically |
-| `GET` | `/api/v1/rounds` | Bearer | Fetch past rounds with fairness proofs |
+| `GET` | `/api/v1/rounds` | Bearer | Fetch past rounds (mother site DB or local) |
+| `GET` | `/api/v1/admin/bridge` | Admin Bearer | Inspect bridge status & manifest inside Admin Console |
+| `POST` | `/api/v1/admin/bridge/handshake` | Admin Bearer | Re-run live permission handshake with the mother site |
 
-**`POST /api/v1/bet` example:**
-```json
-{
-  "gameId": "golden-keno",
-  "amount": 5.00,
-  "idempotencyKey": "unique-request-uuid",
-  "params": { "boardSize": 40, "mode": "bonus", "picks": [3, 7, 12, 18, 25, 33] }
-}
-```
-Retrying with the same `idempotencyKey` safely returns the original settled round with `"idempotentReplay": true` and never double-debits or consumes another nonce.
+Retrying `POST /api/v1/bet` with the same `idempotencyKey` safely returns the original settled round with `"idempotentReplay": true` and never double-debits or consumes another nonce. All external webhook URLs must use public HTTPS endpoints in production (private/loopback/metadata IPs are blocked).
 
 ---
 
 ## 6. Independent Provably Fair Verification
 
-Every bet outcome across all 8 games is derived from a deterministic byte stream:
+Every bet outcome across all games (when evaluated with a seed) is derived from a deterministic byte stream:
 
 ```text
 digest(cursor) = HMAC_SHA256(key = serverSeed, message = "${clientSeed}:${nonce}:${cursor}")

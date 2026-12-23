@@ -5,9 +5,13 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { attachLudoWebSocketServer, getActiveLudoRoomCount } from './server/ludoServer.ts';
+import { attachPokerWebSocketServer, getActivePokerTableCount } from './server/pokerServer.ts';
 import { createCasinoApiRouter } from './server/casinoApi.ts';
+import { createAdminApiRouter } from './server/adminApi.ts';
 import { getStorageMode } from './server/db/neonStore.ts';
 import { getWalletMode } from './server/auth.ts';
+import { getHostBridgePublicStatus, performHostHandshake } from './server/hostBridge.ts';
+import { getActiveOperatorCount } from './server/providerOperators.ts';
 
 dotenv.config();
 
@@ -36,17 +40,24 @@ app.use(
 
 // Mount production-ready wallet, session & universal HMAC-SHA256 provably fair API
 app.use('/api/v1', createCasinoApiRouter());
+app.use('/api/v1/admin', createAdminApiRouter());
 
 // Render health check endpoint
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     status: 'ok',
-    service: 'hourdrop-studio-slots',
-    version: '4.0.0',
+    service: 'hourdrop-studio-provider',
+    role: 'game-provider',
+    databaseRequired: false,
+    defaultMode: 'demo',
+    activeOperators: getActiveOperatorCount(),
+    version: '4.2.0',
     provablyFair: 'HMAC-SHA256',
     storageMode: getStorageMode(),
     walletMode: getWalletMode(),
+    bridge: getHostBridgePublicStatus().modes,
     multiplayerRooms: getActiveLudoRoomCount(),
+    pokerTables: getActivePokerTableCount(),
     games: [
       'iron-megaways',
       'solar-hive',
@@ -56,6 +67,7 @@ app.get('/api/health', (_req, res) => {
       'golden-keno',
       'snakes-ladders',
       'ludo-arena',
+      'poker-arena',
     ],
     timestamp: new Date().toISOString(),
   });
@@ -65,9 +77,23 @@ app.get('/api/health', (_req, res) => {
 app.get('/api/slots', (_req, res) => {
   res.status(200).json({
     provider: 'HourDrop Studio',
+    role: 'game-provider',
+    databaseRequired: false,
+    defaultMode: 'demo',
     provablyFair: 'HMAC-SHA256',
+    providerGames: '/api/v1/provider/games',
+    providerHandshake: 'POST /api/v1/provider/handshake',
+    providerLaunch: 'POST /api/v1/provider/session/launch',
+    bridgeManifest: '/api/v1/bridge/manifest',
+    bridgeStatus: '/api/v1/bridge/status',
+    sdkUrl: '/hourdrop-sdk.js',
     apiEndpoints: {
       meta: '/api/v1/meta',
+      providerGames: 'GET /api/v1/provider/games',
+      providerHandshake: 'POST /api/v1/provider/handshake',
+      providerLaunch: 'POST /api/v1/provider/session/launch',
+      bridgeManifest: 'GET /api/v1/bridge/manifest',
+      bridgeStatus: 'GET /api/v1/bridge/status',
       demoSession: 'POST /api/v1/session/demo',
       hostLaunch: 'POST /api/v1/session/launch',
       wallet: 'GET /api/v1/wallet',
@@ -78,8 +104,8 @@ app.get('/api/slots', (_req, res) => {
       verify: 'POST /api/v1/fairness/verify',
       rounds: 'GET /api/v1/rounds',
     },
-    embedQueryParams: ['game', 'token', 'balance', 'currency', 'autostart', 'room'],
-    websocketEndpoints: { ludo: '/ws/ludo' },
+    embedQueryParams: ['game', 'token', 'balance', 'currency', 'autostart', 'room', 'admin'],
+    websocketEndpoints: { ludo: '/ws/ludo', poker: '/ws/poker' },
     games: [
       { id: 'iron-megaways', title: 'Iron Verdict', pattern: 'megaways', grid: '6x(2-7)+Tracker', maxWin: '20000x' },
       { id: 'solar-hive', title: 'Solar Hive', pattern: 'hexagonal', grid: '19-Hex Honeycomb', maxWin: '15000x' },
@@ -89,6 +115,7 @@ app.get('/api/slots', (_req, res) => {
       { id: 'golden-keno', title: 'Golden Keno', pattern: 'keno', grid: '20/30/40/50/60/70 Tiles', maxWin: '25000x' },
       { id: 'snakes-ladders', title: 'Snakes & Ladders', pattern: 'provably-fair', grid: '10x10 Board', maxWin: '50x' },
       { id: 'ludo-arena', title: 'Ludo Arena', pattern: 'multiplayer', grid: '15x15 Live Rooms', maxWin: '4x Pot' },
+      { id: 'poker-arena', title: 'Phenom Poker Room', pattern: 'multi-table-poker', grid: 'Cash + MTT Tables', maxWin: 'Uncapped' },
     ],
   });
 });
@@ -117,10 +144,35 @@ async function startServer() {
   }
 
   const httpServer = http.createServer(app);
-  attachLudoWebSocketServer(httpServer);
+  const ludoWss = attachLudoWebSocketServer();
+  const pokerWss = attachPokerWebSocketServer();
+
+  httpServer.on('upgrade', (req, socket, head) => {
+    const pathname = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`).pathname;
+    if (pathname === '/ws/ludo') {
+      ludoWss.handleUpgrade(req, socket, head, (ws) => {
+        ludoWss.emit('connection', ws, req);
+      });
+    } else if (pathname === '/ws/poker') {
+      pokerWss.handleUpgrade(req, socket, head, (ws) => {
+        pokerWss.emit('connection', ws, req);
+      });
+    }
+  });
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`HourDrop Studio listening on http://0.0.0.0:${PORT} (WS /ws/ludo ready)`);
+    console.log(`HourDrop Studio listening on http://0.0.0.0:${PORT} (WS /ws/ludo & /ws/poker ready)`);
+    if ((process.env.HOST_CASINO_API_URL || '').trim()) {
+      performHostHandshake()
+        .then((hs) => {
+          console.log(
+            `Mother-site bridge handshake: permitted=${hs.permitted} wallet=${hs.scopes.wallet} fairness=${hs.scopes.fairness} database=${hs.scopes.database}`
+          );
+        })
+        .catch(() => {
+          console.warn('Mother-site bridge handshake skipped or unreachable at startup.');
+        });
+    }
   });
 }
 

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { Request } from 'express';
+import type { BridgeScopes } from './hostBridge.ts';
 
 // Ephemeral fallback when CASINO_JWT_SECRET is unset (local preview only).
 // Always configure CASINO_JWT_SECRET in Render Environment Variables for production.
@@ -14,6 +15,18 @@ export interface SessionPayload {
   currency: string;
   isDemo: boolean;
   externalUserId?: string | null;
+  scopes?: BridgeScopes;
+  /** Bound when launched via multi-operator Game Provider API (never contains apiSecret!) */
+  operatorId?: string;
+  operatorName?: string;
+  /** When true, real-money session NEVER falls back to local demo wallet/fairness/database */
+  strictHostOnly?: boolean;
+  callbackBaseUrl?: string;
+  callbackUrls?: {
+    wallet?: string;
+    fairness?: string;
+    database?: string;
+  };
   exp: number;
 }
 
@@ -70,16 +83,43 @@ export function extractBearerSession(req: Request): SessionPayload | null {
 }
 
 /**
- * Verifies server-to-server HMAC-SHA256 signatures from host casino platform (e.g. hourdrop.online)
+ * Verifies server-to-server HMAC-SHA256 signatures from the mother casino platform
  * when issuing a real-money player launch token via POST /api/v1/session/launch.
+ * Accepts either v2 timestamped header (X-HourDrop-Signature-V2: t=<ms>,v1=<hex>)
+ * or legacy v1 header (X-HourDrop-Signature: sha256=<hex>).
  */
-export function verifyHostSignature(rawBody: string, signatureHeader: string | undefined): boolean {
-  const secret = process.env.WALLET_WEBHOOK_SECRET;
-  if (!secret || !signatureHeader) return false;
+export function verifyHostSignature(
+  rawBody: string,
+  signatureHeader: string | undefined,
+  signatureV2Header?: string | undefined
+): boolean {
+  const secret = (process.env.HOST_CASINO_SECRET || process.env.WALLET_WEBHOOK_SECRET || '').trim();
+  if (!secret) return false;
+
+  if (signatureV2Header) {
+    const parts = Object.fromEntries(
+      signatureV2Header.split(',').map((kv) => {
+        const idx = kv.indexOf('=');
+        return idx > 0 ? [kv.slice(0, idx).trim(), kv.slice(idx + 1).trim()] : ['', ''];
+      })
+    );
+    const ts = Number(parts.t);
+    const v1 = parts.v1 || '';
+    if (Number.isFinite(ts) && v1 && Math.abs(Date.now() - ts) <= 5 * 60_000) {
+      const expectedV2 = crypto.createHmac('sha256', secret).update(`${ts}.${rawBody}`).digest('hex');
+      const a = Buffer.from(v1, 'hex');
+      const b = Buffer.from(expectedV2, 'hex');
+      if (a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b)) {
+        return true;
+      }
+    }
+  }
+
+  if (!signatureHeader) return false;
   const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
   const a = Buffer.from(signatureHeader.replace(/^sha256=/i, ''), 'hex');
   const b = Buffer.from(expected, 'hex');
-  if (a.length !== b.length) return false;
+  if (a.length !== b.length || a.length === 0) return false;
   return crypto.timingSafeEqual(a, b);
 }
 
@@ -92,7 +132,11 @@ function isBlockedWebhookHost(hostname: string): boolean {
 }
 
 export function getWalletMode(): 'webhook' | 'neon-postgres' | 'memory-preview' {
-  if (process.env.WALLET_WEBHOOK_URL && process.env.WALLET_WEBHOOK_SECRET) {
+  const hasSecret = Boolean((process.env.HOST_CASINO_SECRET || process.env.WALLET_WEBHOOK_SECRET || '').trim());
+  const hasWalletEndpoint = Boolean(
+    (process.env.WALLET_WEBHOOK_URL || '').trim() || (process.env.HOST_CASINO_API_URL || '').trim()
+  );
+  if (hasSecret && hasWalletEndpoint) {
     return 'webhook';
   }
   return process.env.DATABASE_URL ? 'neon-postgres' : 'memory-preview';

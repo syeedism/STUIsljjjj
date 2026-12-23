@@ -109,8 +109,8 @@ function maybeScheduleBotTurn(room: LudoRoom) {
  * Attaches the authoritative Ludo WebSocket multiplayer server onto the shared
  * Express HTTP server at path `/ws/ludo`.
  */
-export function attachLudoWebSocketServer(httpServer: Server) {
-  const wss = new WebSocketServer({ server: httpServer, path: '/ws/ludo' });
+export function attachLudoWebSocketServer(_httpServer?: Server): WebSocketServer {
+  const wss = new WebSocketServer({ noServer: true });
 
   wss.on('connection', (ws) => {
     let joinedRoomCode: string | null = null;
@@ -319,6 +319,7 @@ export function attachLudoWebSocketServer(httpServer: Server) {
       }
     }
   }, 15 * 60 * 1000).unref?.();
+  return wss;
 }
 
 export function getActiveLudoRoomCount(): number {

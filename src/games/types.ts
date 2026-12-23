@@ -5,7 +5,12 @@ export type PatternSlotId =
   | 'forge-reactor'
   | 'neon-drum';
 
-export type GameId = PatternSlotId | 'golden-keno' | 'snakes-ladders' | 'ludo-arena';
+export type GameId =
+  | PatternSlotId
+  | 'golden-keno'
+  | 'snakes-ladders'
+  | 'ludo-arena'
+  | 'poker-arena';
 export type SlotId = GameId;
 
 export type SymbolTier = 'low' | 'mid' | 'high' | 'wild' | 'special' | 'scatter';

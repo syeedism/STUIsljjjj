@@ -22,8 +22,11 @@ export interface RevealedSeed {
 export interface WalletSnapshot {
   balance: number;
   currency: string;
-  walletMode: 'webhook' | 'neon-postgres' | 'memory-preview';
-  storageMode: 'neon-postgres' | 'memory-preview';
+  sessionMode?: 'demo' | 'provider' | 'local';
+  operatorName?: string | null;
+  strictHostOnly?: boolean;
+  walletMode: 'host' | 'demo' | 'webhook' | 'neon-postgres' | 'memory-preview';
+  storageMode: 'host' | 'memory-demo' | 'neon-postgres' | 'memory-preview';
 }
 
 export interface VerifiedRoundRecord {
@@ -42,6 +45,17 @@ export interface VerifiedRoundRecord {
 
 // Held strictly in JS module memory (never written to localStorage/sessionStorage)
 let sessionToken: string | null = null;
+let disconnectHandler: ((message: string) => void) | null = null;
+
+export function setProviderDisconnectHandler(fn: ((message: string) => void) | null) {
+  disconnectHandler = fn;
+}
+
+function notifyIfDisconnected(status: number, body: { disconnected?: boolean; error?: string }) {
+  if (body?.disconnected || status === 503) {
+    disconnectHandler?.(body?.error || 'Mother casino API disconnected. Play is paused until reconnected.');
+  }
+}
 
 export function setInMemorySessionToken(token: string | null) {
   sessionToken = token;
@@ -61,12 +75,16 @@ function authHeaders(): Record<string, string> {
 
 /**
  * Ensures an active in-memory Bearer token exists.
- * If host website passed `?token=...` in the embed URL, consumes it into memory and strips it from the URL.
+ * - Direct visitors run cleanly in Demo Mode (zero database needed).
+ * - Mother-casino launches pass `?token=...`, which is consumed into memory and stripped from the URL.
  */
 export async function ensureCasinoSession(preferredCurrency = 'USD'): Promise<{
   token: string;
   balance: number;
   currency: string;
+  sessionMode?: 'demo' | 'provider' | 'local';
+  operatorName?: string | null;
+  strictHostOnly?: boolean;
   walletMode: WalletSnapshot['walletMode'];
   storageMode: WalletSnapshot['storageMode'];
   fairness?: FairnessActive;
@@ -86,11 +104,17 @@ export async function ensureCasinoSession(preferredCurrency = 'USD'): Promise<{
           token: sessionToken,
           balance: w.balance,
           currency: w.currency,
+          sessionMode: w.sessionMode,
+          operatorName: w.operatorName,
+          strictHostOnly: w.strictHostOnly,
           walletMode: w.walletMode,
           storageMode: w.storageMode,
           fairness: f?.active,
         };
       }
+      // Never silently fall back to Demo Mode when an explicit host launch token fails!
+      disconnectHandler?.('Could not verify your session with the mother casino API.');
+      return null;
     }
 
     if (sessionToken) {
@@ -100,6 +124,9 @@ export async function ensureCasinoSession(preferredCurrency = 'USD'): Promise<{
           token: sessionToken,
           balance: w.balance,
           currency: w.currency,
+          sessionMode: w.sessionMode,
+          operatorName: w.operatorName,
+          strictHostOnly: w.strictHostOnly,
           walletMode: w.walletMode,
           storageMode: w.storageMode,
         };
@@ -114,7 +141,7 @@ export async function ensureCasinoSession(preferredCurrency = 'USD'): Promise<{
     if (!res.ok) return null;
     const data = await res.json();
     sessionToken = data.token;
-    return data;
+    return { ...data, sessionMode: 'demo' };
   } catch {
     return null;
   }
@@ -123,7 +150,11 @@ export async function ensureCasinoSession(preferredCurrency = 'USD'): Promise<{
 export async function fetchWalletSnapshot(): Promise<WalletSnapshot | null> {
   if (!sessionToken) return null;
   const res = await fetch('/api/v1/wallet', { headers: authHeaders() });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    notifyIfDisconnected(res.status, err);
+    return null;
+  }
   return res.json();
 }
 
@@ -232,6 +263,7 @@ export async function placeServerBet(params: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: 'Bet rejected' }));
+    notifyIfDisconnected(res.status, err);
     throw new Error(err.error || 'Bet rejected');
   }
   return res.json();

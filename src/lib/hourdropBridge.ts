@@ -110,6 +110,8 @@ export function getInitialQueryParams(): { game: SlotId | null; autostart: boole
     snakes: 'snakes-ladders',
     'ludo-arena': 'ludo-arena',
     ludo: 'ludo-arena',
+    'poker-arena': 'poker-arena',
+    poker: 'poker-arena',
   };
   return {
     game: g && map[g] ? map[g] : null,

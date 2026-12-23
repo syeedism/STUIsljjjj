@@ -4,7 +4,6 @@ services:
     env: node
     plan: free
     buildCommand: npm install && npm run build
-    preDeployCommand: npm run db:migrate
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -12,13 +11,29 @@ services:
         value: production
       - key: PORT
         value: 10000
-      - key: DATABASE_URL
-        sync: false
       - key: CASINO_JWT_SECRET
+        sync: false
+      - key: PROVIDER_OPERATORS_JSON
+        sync: false
+      - key: DATABASE_URL
         sync: false
       - key: WALLET_WEBHOOK_URL
         sync: false
       - key: WALLET_WEBHOOK_SECRET
+        sync: false
+      - key: HOST_CASINO_API_URL
+        sync: false
+      - key: HOST_CASINO_SECRET
+        sync: false
+      - key: HOST_CASINO_PERMISSIONS
+        sync: false
+      - key: FAIRNESS_WEBHOOK_URL
+        sync: false
+      - key: DB_WEBHOOK_URL
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false

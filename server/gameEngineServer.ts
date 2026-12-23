@@ -47,13 +47,32 @@ export interface ServerBetResult {
 export function evaluateServerGameRound(params: {
   gameId: SupportedGameId;
   bet: number;
-  serverSeed: string;
+  serverSeed?: string;
   clientSeed: string;
   nonce: number;
+  randomFloats?: number[];
   gameParams?: Record<string, unknown>;
 }): ServerBetResult {
-  const { gameId, bet, serverSeed, clientSeed, nonce } = params;
+  const { gameId, bet, serverSeed, clientSeed, nonce, randomFloats } = params;
   const gp = params.gameParams ?? {};
+
+  // Build deterministic RNG either from mother-site pre-rolled floats or HMAC-SHA256(serverSeed, clientSeed:nonce)
+  const useExternalFloats = Array.isArray(randomFloats) && randomFloats.length > 0;
+  let floatIdx = 0;
+  const seeded = !useExternalFloats
+    ? createSeededRng(serverSeed || '', clientSeed, nonce)
+    : null;
+  const rng = useExternalFloats
+    ? () => {
+        const val = randomFloats![floatIdx % randomFloats!.length];
+        floatIdx += 1;
+        const clamped = Number.isFinite(val) ? val - Math.floor(val) : 0;
+        return Math.min(0.999999999, Math.max(0, clamped));
+      }
+    : seeded!.next;
+  const externalProofHex = useExternalFloats
+    ? `external:${clientSeed}:${nonce}`
+    : seeded!.firstHmacHex;
 
   if (gameId === 'snakes-ladders') {
     const modeRaw = gp.mode;
@@ -61,7 +80,9 @@ export function evaluateServerGameRound(params: {
       modeRaw === 'viper' || modeRaw === 'inferno' ? modeRaw : 'classic';
     const currentTile = Math.max(1, Math.min(99, Math.floor(Number(gp.currentTile || 1))));
     const shields = Math.max(1, Math.min(3, Math.floor(Number(gp.shields || 3))));
-    const fairDice = computeFairDice(serverSeed, clientSeed, nonce);
+    const fairDice = useExternalFloats
+      ? { diceValue: Math.floor(rng() * 6) + 1, hmacHex: externalProofHex }
+      : computeFairDice(serverSeed || '', clientSeed, nonce);
     const outcome = applySnakesRoll({
       mode,
       currentTile,
@@ -83,8 +104,7 @@ export function evaluateServerGameRound(params: {
     };
   }
 
-  const seeded = createSeededRng(serverSeed, clientSeed, nonce);
-  const rng = seeded.next;
+  const seededRef = { firstHmacHex: externalProofHex };
 
   if (gameId === 'golden-keno') {
     const sizeNum = Number(gp.boardSize || 40);
@@ -115,7 +135,7 @@ export function evaluateServerGameRound(params: {
       bet,
       win: Math.round(result.payout * 1e8) / 1e8,
       multiplier: result.multiplier,
-      hmacHex: seeded.firstHmacHex,
+      hmacHex: seededRef.firstHmacHex,
       outcome: result as unknown as Record<string, unknown>,
     };
   }
@@ -129,7 +149,7 @@ export function evaluateServerGameRound(params: {
       bet,
       win: Math.round(result.totalWin * 1e8) / 1e8,
       multiplier: bet > 0 ? Math.round((result.totalWin / bet) * 100) / 100 : 0,
-      hmacHex: seeded.firstHmacHex,
+      hmacHex: seededRef.firstHmacHex,
       outcome: result as unknown as Record<string, unknown>,
     };
   }
@@ -142,7 +162,7 @@ export function evaluateServerGameRound(params: {
       bet,
       win: Math.round(result.totalWin * 1e8) / 1e8,
       multiplier: bet > 0 ? Math.round((result.totalWin / bet) * 100) / 100 : 0,
-      hmacHex: seeded.firstHmacHex,
+      hmacHex: seededRef.firstHmacHex,
       outcome: result as unknown as Record<string, unknown>,
     };
   }
@@ -154,7 +174,7 @@ export function evaluateServerGameRound(params: {
       bet,
       win: Math.round(result.totalWin * 1e8) / 1e8,
       multiplier: bet > 0 ? Math.round((result.totalWin / bet) * 100) / 100 : 0,
-      hmacHex: seeded.firstHmacHex,
+      hmacHex: seededRef.firstHmacHex,
       outcome: result as unknown as Record<string, unknown>,
     };
   }
@@ -167,7 +187,7 @@ export function evaluateServerGameRound(params: {
       bet,
       win: Math.round(result.totalWin * 1e8) / 1e8,
       multiplier: bet > 0 ? Math.round((result.totalWin / bet) * 100) / 100 : 0,
-      hmacHex: seeded.firstHmacHex,
+      hmacHex: seededRef.firstHmacHex,
       outcome: result as unknown as Record<string, unknown>,
     };
   }
@@ -180,13 +200,15 @@ export function evaluateServerGameRound(params: {
       bet,
       win: Math.round(result.totalWin * 1e8) / 1e8,
       multiplier: bet > 0 ? Math.round((result.totalWin / bet) * 100) / 100 : 0,
-      hmacHex: seeded.firstHmacHex,
+      hmacHex: seededRef.firstHmacHex,
       outcome: result as unknown as Record<string, unknown>,
     };
   }
 
   // Ludo Arena standalone fair dice roll
-  const fairDice = computeFairDice(serverSeed, clientSeed, nonce);
+  const fairDice = useExternalFloats
+    ? { diceValue: Math.floor(rng() * 6) + 1, hmacHex: externalProofHex }
+    : computeFairDice(serverSeed || '', clientSeed, nonce);
   return {
     gameId: 'ludo-arena',
     bet,
