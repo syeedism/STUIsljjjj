@@ -945,6 +945,12 @@ export function createCasinoApiRouter() {
       return;
     }
 
+    // Slot payout math is not calibrated for real money yet, so casino wallets stay untouched
+    if (strictHostOnly && process.env.ALLOW_OPERATOR_REAL_BETS !== 'true') {
+      res.status(403).json({ error: 'Real-money play is not enabled for casino connections yet' });
+      return;
+    }
+
     // Keys are scoped to the player. Claim the key before any await so two copies cannot both run.
     const cacheKey = `${session.userId}:${idempotencyKey}`;
     if (openBets.has(cacheKey)) {

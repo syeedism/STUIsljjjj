@@ -1,3 +1,4 @@
+import { decidePartnerRequest, listPartnerRequests } from './partnerRequests.ts';
 import express from 'express';
 import {
   checkAdminLoginRateLimit,
@@ -223,6 +224,23 @@ export function createAdminApiRouter() {
   });
 
   // ─── Multi-Operator Mother Casino Authority Management (Zero Database Required) ───
+  router.get('/partner-requests', requireAdminAuth, (_req: AuthedAdminRequest, res) => {
+    res.json({ requests: listPartnerRequests(), saved: Boolean(process.env.DATA_DIR) });
+  });
+
+  router.post('/partner-requests/:id/:decision', requireAdminAuth, (req: AuthedAdminRequest, res) => {
+    const { id, decision } = req.params;
+    if (decision !== 'approve' && decision !== 'reject') {
+      res.status(404).json({ error: 'Unknown action' });
+      return;
+    }
+    try {
+      res.json(decidePartnerRequest(String(id), decision === 'approve'));
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to update request' });
+    }
+  });
+
   router.get('/operators', requireAdminAuth, (_req: AuthedAdminRequest, res) => {
     res.json({
       operators: listOperatorsPublic(),

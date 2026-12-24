@@ -1,3 +1,4 @@
+import { readData, writeData } from './dataFile.ts';
 import crypto from 'node:crypto';
 import type { BridgeScopes } from './hostBridge.ts';
 
@@ -98,9 +99,21 @@ export function toPublicOperator(op: ProviderOperator): ProviderOperatorPublic {
   };
 }
 
+const FILE = 'operators.json';
+/** Operators from the environment are not written to disk */
+const envIds = new Set<string>();
+
+function persist() {
+  writeData(FILE, [...operatorsById.values()].filter((op) => !envIds.has(op.operatorId)));
+}
+
 function loadSeedOperatorsFromEnv() {
   if (seededFromEnv) return;
   seededFromEnv = true;
+  for (const op of readData<ProviderOperator[]>(FILE, [])) {
+    operatorsById.set(op.operatorId, op);
+    operatorIdByApiKey.set(op.apiKey, op.operatorId);
+  }
 
   const rawJson = (process.env.PROVIDER_OPERATORS_JSON || '').trim();
   if (!rawJson) return;
@@ -137,6 +150,7 @@ function loadSeedOperatorsFromEnv() {
         lastLaunchAt: null,
         totalLaunches: 0,
       };
+      envIds.add(op.operatorId);
       operatorsById.set(op.operatorId, op);
       operatorIdByApiKey.set(op.apiKey, op.operatorId);
     }
@@ -223,6 +237,7 @@ export function createOperator(input: {
 
   operatorsById.set(op.operatorId, op);
   operatorIdByApiKey.set(op.apiKey, op.operatorId);
+  persist();
   return {
     operator: toPublicOperator(op),
     apiSecretOnce: apiSecret,
@@ -280,6 +295,7 @@ export function updateOperator(
     rotatedSecretOnce = op.apiSecret;
   }
 
+  persist();
   return {
     operator: toPublicOperator(op),
     rotatedSecretOnce,
@@ -292,6 +308,7 @@ export function deleteOperator(operatorId: string): boolean {
   if (!op) return false;
   operatorIdByApiKey.delete(op.apiKey);
   operatorsById.delete(operatorId);
+  persist();
   return true;
 }
 

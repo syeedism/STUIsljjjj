@@ -8,6 +8,7 @@ import { attachLudoWebSocketServer, getActiveLudoRoomCount } from './server/ludo
 import { attachPokerWebSocketServer, getActivePokerTableCount } from './server/pokerServer.ts';
 import { createCasinoApiRouter } from './server/casinoApi.ts';
 import { createAdminApiRouter } from './server/adminApi.ts';
+import { createPartnerApiRouter } from './server/partnerApi.ts';
 import { getStorageMode } from './server/db/neonStore.ts';
 import { getWalletMode } from './server/auth.ts';
 import { getHostBridgePublicStatus, performHostHandshake } from './server/hostBridge.ts';
@@ -41,6 +42,7 @@ app.use(
 // Mount production-ready wallet, session & universal HMAC-SHA256 provably fair API
 app.use('/api/v1', createCasinoApiRouter());
 app.use('/api/v1/admin', createAdminApiRouter());
+app.use('/api/v1', createPartnerApiRouter());
 
 // Render health check endpoint
 app.get('/api/health', (_req, res) => {
