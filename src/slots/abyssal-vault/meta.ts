@@ -1,0 +1,56 @@
+export const meta = {
+  id: 'abyssal-vault',
+  title: 'Abyssal Vault',
+  subtitle: 'Sunken sapphire treasury with sticky anchor wilds, 5x surge charges, and a 100x wheel',
+  mechanicName: 'Abyssal Charge',
+  mechanicSummary:
+    'Match 5 or more connected symbols on a 6x5 vault grid. A sticky Abyssal Core wild stays locked at center; 3 winning cascades ignite a 5x base surge. Land 3+ Star Compasses for Free Spins with twin sticky wilds and a Multiplier Wheel climbing up to 100x.',
+  gridLabel: '6x5 · Clusters',
+  volatility: 4,
+  rtp: '95.78%',
+  maxWin: 5000,
+  accent: '#fbbf24',
+  accentSecondary: '#22d3ee',
+  theme: {
+    bgPrimary: '#030d1a',
+    bgSecondary: '#07223d',
+    frameBg: '#051629',
+    frameBorder: '#38bdf8',
+    cellBg: '#071d33',
+    cellAltBg: '#0a2642',
+    accent: '#fbbf24',
+    accentSecondary: '#22d3ee',
+    accentText: '#03101d',
+    glowRgba: 'rgba(34, 211, 238, 0.28)',
+  },
+  symbols: [
+    { id: 'av_chalice', label: 'Golden Chalice', tier: 'high', pays: [2.21, 4.42, 10.4, 26.7, 73], weight: 10, color: '#fbbf24' },
+    { id: 'av_crown', label: 'Coral Crown', tier: 'high', pays: [1.85, 3.7, 8.55, 21.6, 58.6], weight: 11, color: '#fb7185' },
+    { id: 'av_chest', label: 'Pearl Chest', tier: 'high', pays: [1.46, 2.93, 6.7, 17, 46.3], weight: 12, color: '#f59e0b' },
+    { id: 'av_helm', label: 'Brass Helm', tier: 'high', pays: [1.15, 2.31, 5.45, 13.4, 36.5], weight: 13, color: '#38bdf8' },
+    { id: 'av_ruby', label: 'Ruby Gem', tier: 'low', pays: [0.64, 1.28, 2.93, 7.3, 19.5], weight: 21, color: '#f43f5e' },
+    { id: 'av_emerald', label: 'Sea Emerald', tier: 'low', pays: [0.64, 1.28, 2.93, 7.3, 19.5], weight: 21, color: '#10b981' },
+    { id: 'av_sapphire', label: 'Deep Sapphire', tier: 'low', pays: [0.46, 0.92, 2.21, 5.35, 14.6], weight: 23, color: '#60a5fa' },
+    { id: 'av_amethyst', label: 'Tide Amethyst', tier: 'low', pays: [0.46, 0.92, 2.21, 5.35, 14.6], weight: 23, color: '#c084fc' },
+    { id: 'av_leviathan', label: 'Abyssal Core', tier: 'wild', pays: [], weight: 0, color: '#22d3ee' },
+    { id: 'av_compass', label: 'Star Compass', tier: 'scatter', pays: [], weight: 1.8, color: '#fde047' },
+  ],
+  features: [
+    {
+      title: 'Sticky Anchor Wilds',
+      detail: 'One Abyssal Core wild stays locked at center in base play. In Free Spins, twin diagonally separated Abyssal Core wilds remain locked through every spin and cascade.',
+    },
+    {
+      title: 'Abyssal 5x Surge',
+      detail: 'Each winning cascade lights an Abyssal Charge orb. Reaching 3 winning cascades in a single base spin multiplies the entire spin payout by 5x.',
+    },
+    {
+      title: 'Multiplier Wheel Free Spins',
+      detail: '3 or more Star Compass scatters trigger 10 Free Spins (+2 per extra scatter, capped at 40 total). The Multiplier Wheel starts at 5x and advances every 3 winning cascades: 5x, 10x, 15x, 25x, 50x, up to 100x.',
+    },
+    {
+      title: 'Max Win Cap',
+      detail: 'All spins execute cleanly within a single result and are hard-capped at 5,000x bet.',
+    },
+  ],
+};

@@ -47,6 +47,8 @@ Response returns `{ token, launchUrl, sessionMode: "provider", strictHostOnly: t
 | `vault-breaker` | Vault Breaker | 5×3 Hold & Win Cash Vault |
 | `forge-reactor` | Forge Reactor | 7×7 Mega-Cluster + Reactor Charge |
 | `neon-drum` | Neon Drum | 3×3 Arcade Stepper + Multiplier Drum |
+| `spore-canopy` | Spore Canopy | 5×5 cascading clusters + spreading wilds |
+| `abyssal-vault` | Abyssal Vault | 6×5 clusters + sticky wilds + multiplier wheel |
 | `golden-keno` | Golden Keno | 20/30/40/50/60/70 tiles + Golden Bonus Ball |
 | `snakes-ladders` | Snakes & Ladders | 10×10 board, Classic/Viper/Inferno, Shields & Cash Out |
 | `ludo-arena` | Ludo Arena | 15×15 board with real-time WebSocket multiplayer (`/ws/ludo`) |
