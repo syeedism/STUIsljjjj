@@ -16,6 +16,8 @@ import { PatternSlotCabinet } from './components/PatternSlotCabinet';
 import { PokerCabinet } from './components/PokerCabinet';
 import { SnakesCabinet } from './components/SnakesCabinet';
 import { AdminPanel } from './components/AdminPanel';
+import GuideCabinet from './slots/GuideCabinet';
+import { GUIDE_META, isGuideSlot } from './slots';
 
 import {
   ensureCasinoSession,
@@ -154,9 +156,9 @@ export default function App() {
     id === 'poker-arena';
 
   const activeSlot =
-    activeGameId && !isSpecialGame(activeGameId) ? SLOT_MAP[activeGameId as PatternSlotId] : null;
+    activeGameId && !isSpecialGame(activeGameId) && !isGuideSlot(activeGameId) ? SLOT_MAP[activeGameId as PatternSlotId] : null;
   const pendingSlot =
-    pendingGameId && !isSpecialGame(pendingGameId)
+    pendingGameId && !isSpecialGame(pendingGameId) && !isGuideSlot(pendingGameId)
       ? getSlotById(pendingGameId as PatternSlotId)
       : null;
 
@@ -203,7 +205,9 @@ export default function App() {
             ? 'Ludo Arena'
             : pendingGameId === 'poker-arena'
               ? 'Phenom Poker Room'
-              : pendingSlot?.title ?? 'HourDrop Studio';
+              : isGuideSlot(pendingGameId)
+                ? GUIDE_META[pendingGameId].title
+                : pendingSlot?.title ?? 'HourDrop Studio';
     const accent =
       pendingGameId === 'snakes-ladders'
         ? '#22c55e'
@@ -211,7 +215,9 @@ export default function App() {
           ? '#38bdf8'
           : pendingGameId === 'poker-arena'
             ? '#10b981'
-            : pendingSlot?.accent ?? '#f2b824';
+            : isGuideSlot(pendingGameId)
+              ? GUIDE_META[pendingGameId].accent
+              : pendingSlot?.accent ?? '#f2b824';
     return (
       <IntroVideoSplash
         targetLabel={label}
@@ -286,6 +292,26 @@ export default function App() {
         onBalanceChange={handleBalanceChange}
         onToggleMute={handleToggleMute}
         onOpenAdmin={() => setShowAdmin(true)}
+      />
+    );
+  }
+
+  if (screen === 'game' && isGuideSlot(activeGameId)) {
+    return (
+      <GuideCabinet
+        key={activeGameId}
+        slotId={activeGameId}
+        provider={sessionMode === 'provider'}
+        balance={persisted.balance}
+        bet={persisted.selectedBet}
+        muted={persisted.muted}
+        turbo={persisted.turbo}
+        onBackToLobby={handleBackToLobby}
+        onBalanceChange={handleBalanceChange}
+        onBetChange={handleBetChange}
+        onToggleMute={handleToggleMute}
+        onToggleTurbo={handleToggleTurbo}
+        onRecordSpin={handleRecordSpin}
       />
     );
   }

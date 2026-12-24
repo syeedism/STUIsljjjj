@@ -1,8 +1,12 @@
 import React from 'react';
 import { GameId } from '../games/types';
+import GuidePoster from '../slots/GuidePoster';
 
 export const SlotPosterArt: React.FC<{ slotId: GameId }> = ({ slotId }) => {
   switch (slotId) {
+    case 'spore-canopy':
+    case 'abyssal-vault':
+      return <GuidePoster slotId={slotId} />;
     case 'iron-megaways':
       return (
         <svg viewBox="0 0 360 220" className="w-full h-full object-cover" aria-hidden="true">

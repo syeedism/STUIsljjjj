@@ -5,6 +5,7 @@ import {
   spinReactor7x7,
   spinVaultBase,
 } from '../src/games/patterns.ts';
+import { GUIDE_MATH, isGuideSlot } from '../src/slots/index.ts';
 import {
   KENO_BOARD_SIZES,
   KENO_MAX_PICKS,
@@ -24,6 +25,8 @@ export const SUPPORTED_GAME_IDS = [
   'vault-breaker',
   'forge-reactor',
   'neon-drum',
+  'spore-canopy',
+  'abyssal-vault',
   'golden-keno',
   'snakes-ladders',
   'ludo-arena',
@@ -135,6 +138,23 @@ export function evaluateServerGameRound(params: {
       bet,
       win: Math.round(result.payout * 1e8) / 1e8,
       multiplier: result.multiplier,
+      hmacHex: seededRef.firstHmacHex,
+      outcome: result as unknown as Record<string, unknown>,
+    };
+  }
+
+  if (isGuideSlot(gameId)) {
+    // These games draw a long, open-ended run of numbers. A short list of host floats must not repeat,
+    // so host floats only seed an HMAC stream.
+    const stream = useExternalFloats
+      ? createSeededRng(randomFloats!.join(','), clientSeed, nonce)
+      : seeded!;
+    const result = GUIDE_MATH[gameId](stream.next);
+    return {
+      gameId,
+      bet,
+      win: Math.round(result.totalMultiple * bet * 1e8) / 1e8,
+      multiplier: result.totalMultiple,
       hmacHex: seededRef.firstHmacHex,
       outcome: result as unknown as Record<string, unknown>,
     };

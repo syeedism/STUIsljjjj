@@ -5,6 +5,7 @@ import { GameId, SpinHistoryEntry } from '../games/types';
 import { HourDropLogo } from './HourDropLogo';
 import { SlotPosterArt } from './SlotPosterArt';
 import GameTile from '../GameTile';
+import { GUIDE_META, GUIDE_SLOT_IDS } from '../slots';
 import { UniversalFairnessModal } from './UniversalFairnessModal';
 
 interface LobbyViewProps {
@@ -105,7 +106,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-4">
             <div className="space-y-3">
               <div className="text-xs font-medium text-[#38bdf8] tracking-wide">
-                HourDrop Originals · Multi-Table Poker &amp; MTT · 5 Slots · Keno · Snakes · Live Ludo
+                HourDrop Originals · Multi-Table Poker &amp; MTT · 7 Slots · Keno · Snakes · Live Ludo
               </div>
               <h1
                 className="font-display text-4xl sm:text-5xl font-extrabold leading-[0.95] text-white"
@@ -114,7 +115,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 Poker, MTT, Slots, Keno &amp; Live Boards.
               </h1>
               <p className="text-sm text-slate-400 max-w-lg leading-relaxed">
-                Nine distinct casino engines: Phenom-style Multi-Table Texas Hold&apos;em &amp; MTT Tournaments, 5 bold slot patterns, 20–70 tile Golden Keno, SHA-256 Provably Fair Snakes &amp; Ladders, and real-time Ludo rooms.
+                Eleven distinct casino engines: Phenom-style Multi-Table Texas Hold&apos;em &amp; MTT Tournaments, 7 bold slot patterns, 20–70 tile Golden Keno, SHA-256 Provably Fair Snakes &amp; Ladders, and real-time Ludo rooms.
               </p>
             </div>
 
@@ -140,7 +141,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 href="#collection"
                 className="h-11 px-4 rounded-xl border border-white/15 bg-white/5 text-sm font-semibold text-white hover:bg-white/10 transition-colors flex items-center gap-1.5 whitespace-nowrap"
               >
-                <span>All 9</span>
+                <span>All 11</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>
@@ -202,18 +203,18 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
                 Game Collection
               </h2>
               <p className="text-sm text-slate-400 mt-0.5">
-                Nine distinct game engines — every game opens with the animated HourDrop Studio logo sequence.
+                Eleven distinct game engines — every game opens with the animated HourDrop Studio logo sequence.
               </p>
             </div>
 
             <div className="flex items-center gap-1 p-1 rounded-xl bg-[#14171f] border border-white/8 overflow-x-auto">
               {(
                 [
-                  { id: 'all', label: 'All (9)' },
+                  { id: 'all', label: 'All (11)' },
                   { id: 'board', label: 'Poker & Live' },
                   { id: 'keno', label: 'Keno' },
                   { id: 'ways', label: 'Megaways & Drum' },
-                  { id: 'cluster', label: 'Hex & 7×7' },
+                  { id: 'cluster', label: 'Clusters' },
                   { id: 'holdnwin', label: 'Hold & Win' },
                 ] as { id: FilterKey; label: string }[]
               ).map((tab) => (
@@ -242,6 +243,10 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               </>
             )}
             {showKeno && <GameTile id="golden-keno" title="Golden Keno" onClick={() => onSelectSlot('golden-keno')} />}
+            {(filter === 'all' || filter === 'cluster') &&
+              GUIDE_SLOT_IDS.map((id) => (
+                <GameTile key={id} id={id} title={GUIDE_META[id].title} onClick={() => onSelectSlot(id)} />
+              ))}
             {filteredSlots.map((slot) => (
               <GameTile key={slot.id} id={slot.id} title={slot.title} onClick={() => onSelectSlot(slot.id)} />
             ))}

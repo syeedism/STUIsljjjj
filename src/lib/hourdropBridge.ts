@@ -99,6 +99,8 @@ export function getInitialQueryParams(): { game: SlotId | null; autostart: boole
     'vault-breaker': 'vault-breaker',
     'forge-reactor': 'forge-reactor',
     'neon-drum': 'neon-drum',
+    'spore-canopy': 'spore-canopy',
+    'abyssal-vault': 'abyssal-vault',
     'iron-verdict': 'iron-megaways',
     'acid-pulse': 'solar-hive',
     'golden-vault': 'vault-breaker',

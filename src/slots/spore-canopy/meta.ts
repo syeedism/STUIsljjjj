@@ -1,0 +1,56 @@
+export const meta = {
+  id: 'spore-canopy',
+  title: 'Spore Canopy',
+  subtitle: 'Bioluminescent twilight clusters where glowing caps chain wilds through the troupe',
+  mechanicName: 'Spore Chain',
+  mechanicSummary:
+    'Match 5 or more connected symbols horizontally or vertically. Glow Caps turn touching primates into Wild Troupe symbols (up to 4 active wilds per wave), and up to 1 winning Wild Troupe blooms back into a Glow Cap for the next cascade.',
+  gridLabel: '5x5 · Clusters',
+  volatility: 3,
+  rtp: '96.22%',
+  maxWin: 5000,
+  accent: '#fde047',
+  accentSecondary: '#e879f9',
+  theme: {
+    bgPrimary: '#080314',
+    bgSecondary: '#160830',
+    frameBg: '#0d0420',
+    frameBorder: '#c084fc',
+    cellBg: '#120729',
+    cellAltBg: '#180b36',
+    accent: '#fde047',
+    accentSecondary: '#e879f9',
+    accentText: '#140624',
+    glowRgba: 'rgba(232, 121, 249, 0.28)',
+  },
+  symbols: [
+    { id: 'sc_sage', label: 'Silverback Sage', tier: 'high', pays: [0.56, 1.12, 2.25, 5.6, 14.2, 42.5], weight: 10, color: '#e879f9' },
+    { id: 'sc_mandrill', label: 'Prism Mandrill', tier: 'high', pays: [0.46, 0.91, 1.82, 4.5, 11.7, 34.5], weight: 11, color: '#22d3ee' },
+    { id: 'sc_marmoset', label: 'Glow Marmoset', tier: 'high', pays: [0.36, 0.71, 1.42, 3.55, 9.1, 26.5], weight: 12, color: '#a3e635' },
+    { id: 'sc_spade', label: 'Violet Spade', tier: 'low', pays: [0.2, 0.41, 0.81, 2.03, 5.3, 15.2], weight: 22, color: '#c084fc' },
+    { id: 'sc_heart', label: 'Coral Heart', tier: 'low', pays: [0.2, 0.41, 0.81, 2.03, 5.3, 15.2], weight: 22, color: '#fb7185' },
+    { id: 'sc_diamond', label: 'Cyan Diamond', tier: 'low', pays: [0.15, 0.31, 0.61, 1.52, 4.05, 11.2], weight: 24, color: '#38bdf8' },
+    { id: 'sc_club', label: 'Lime Club', tier: 'low', pays: [0.15, 0.31, 0.61, 1.52, 4.05, 11.2], weight: 24, color: '#4ade80' },
+    { id: 'sc_cap', label: 'Glow Cap', tier: 'wild', pays: [], weight: 0.84, color: '#fde047' },
+    { id: 'sc_troupe', label: 'Wild Troupe', tier: 'special', pays: [], weight: 0, color: '#facc15' },
+    { id: 'sc_lotus', label: 'Moon Lotus', tier: 'scatter', pays: [], weight: 2.1, color: '#f472b6' },
+  ],
+  features: [
+    {
+      title: 'Spore Chain Infection',
+      detail: 'Glow Cap wilds transform touching primates horizontally or vertically into Wild Troupe symbols, chaining up to 4 active wilds per wave.',
+    },
+    {
+      title: 'Glow Cap Loop',
+      detail: 'After a win, Glow Caps clear and up to 1 winning Wild Troupe blooms back into a fresh Glow Cap for the next cascade.',
+    },
+    {
+      title: 'Spore Surge',
+      detail: 'On dry opening spins without wilds, a single Glow Cap may sprout randomly to spark a cascade chain.',
+    },
+    {
+      title: 'Persistent Multiplier Free Spins',
+      detail: '3 or more Moon Lotus scatters award 8 Free Spins (+2 per extra scatter, capped at 40 total) where the cascade multiplier climbs up to 8x and never resets between spins.',
+    },
+  ],
+};

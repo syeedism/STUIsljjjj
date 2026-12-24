@@ -23,6 +23,8 @@ const GAME_OPTIONS = [
   { id: 'vault-breaker', label: 'Vault Breaker (Hold & Win)' },
   { id: 'forge-reactor', label: 'Forge Reactor (7×7)' },
   { id: 'neon-drum', label: 'Neon Drum (3×3)' },
+  { id: 'spore-canopy', label: 'Spore Canopy' },
+  { id: 'abyssal-vault', label: 'Abyssal Vault' },
   { id: 'golden-keno', label: 'Golden Keno' },
   { id: 'snakes-ladders', label: 'Snakes & Ladders' },
   { id: 'ludo-arena', label: 'Ludo Arena' },

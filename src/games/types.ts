@@ -7,6 +7,8 @@ export type PatternSlotId =
 
 export type GameId =
   | PatternSlotId
+  | 'spore-canopy'
+  | 'abyssal-vault'
   | 'golden-keno'
   | 'snakes-ladders'
   | 'ludo-arena'
