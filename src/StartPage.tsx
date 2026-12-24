@@ -11,8 +11,8 @@ const FIELDS = [
 
 const box = 'w-full rounded-xl border border-white/15 bg-white/5 p-3 text-slate-100';
 
-export default function StartPage({ onDemo }: { onDemo: () => void }) {
-  const [showForm, setShowForm] = useState(false);
+export default function StartPage({ onDemo, initialForm = false }: { onDemo: () => void; initialForm?: boolean }) {
+  const [showForm, setShowForm] = useState(initialForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sentId, setSentId] = useState('');
@@ -40,9 +40,9 @@ export default function StartPage({ onDemo }: { onDemo: () => void }) {
   };
 
   return (
-    <main className="relative min-h-screen bg-[#07090e] text-slate-100 flex items-center justify-center p-6">
+    <main className="relative min-h-screen bg-[#07090e] text-slate-100 flex flex-col items-center p-6 pb-2">
       <canvas ref={canvas} aria-hidden="true" className="pointer-events-none fixed inset-0 h-full w-full" />
-      <div className="relative z-10 w-full max-w-md space-y-4 rounded-2xl border border-white/10 bg-[#07090e]/80 p-5 shadow-2xl backdrop-blur-sm">
+      <div className="relative z-10 my-auto w-full max-w-md space-y-4 rounded-2xl border border-white/10 bg-[#07090e]/80 p-5 shadow-2xl backdrop-blur-sm">
         <h1 className="text-3xl font-extrabold text-center">HourDrop Studio</h1>
         <button type="button" onClick={onDemo} className="w-full rounded-xl border border-white/20 bg-white/5 p-4 font-bold cursor-pointer">
           Play Demo
@@ -81,6 +81,9 @@ export default function StartPage({ onDemo }: { onDemo: () => void }) {
           </form>
         )}
       </div>
+      <a href="/?admin=1" className="relative z-10 mt-4 text-[11px] text-slate-500 hover:text-slate-300">
+        Admin
+      </a>
     </main>
   );
 }

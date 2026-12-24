@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, RotateCcw, Film, ArrowRight, Trophy, ShieldCheck, Shield } from 'lucide-react';
+import { Play, RotateCcw, Film, ArrowRight, Trophy, ShieldCheck } from 'lucide-react';
 import { SLOT_CATALOG } from '../games/catalog';
 import { GameId, SpinHistoryEntry } from '../games/types';
 import { HourDropLogo } from './HourDropLogo';
@@ -75,15 +75,6 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              data-testid="lobby-admin-button"
-              onClick={onOpenAdmin}
-              className="h-9 px-2.5 sm:px-3 rounded-lg border border-[#f2b824]/50 bg-[#f2b824]/15 hover:bg-[#f2b824]/25 text-[#fde047] text-xs font-bold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>Admin</span>
-            </button>
             <div className="text-right leading-tight">
               <div className="text-[10px] sm:text-[11px] text-slate-400">
                 {sessionMode === 'provider' ? operatorName || 'Connected Wallet' : 'Demo Balance'}
@@ -551,6 +542,9 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
 
       <footer className="border-t border-white/8 py-6 px-5 text-center text-xs text-slate-500">
         HourDrop Studio · Free-play demo credits · Ready for hourdrop.online integration
+        <button type="button" data-testid="lobby-admin-button" onClick={onOpenAdmin} className="mx-auto mt-4 block text-[11px] text-slate-500 hover:text-slate-300 cursor-pointer">
+          Admin
+        </button>
       </footer>
 
       {showFairness && <UniversalFairnessModal onClose={() => setShowFairness(false)} />}

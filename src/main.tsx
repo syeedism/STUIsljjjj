@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import StartPage from './StartPage.tsx';
+import DemoSidebar from './DemoSidebar.tsx';
 import HourDropApp from './hd/HourDropApp.tsx';
 import {readToken} from './hd/api.ts';
 import './index.css';
@@ -20,17 +21,48 @@ function skipsStartPage(): boolean {
   }
 }
 
+// Casino players, embeds and the admin screen get no studio menu
+function hasSidebar(): boolean {
+  const query = new URLSearchParams(window.location.search);
+  return window.self === window.top && !query.has('token') && !query.has('admin');
+}
+
+function rememberDemo(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(DEMO_KEY, '1');
+    else sessionStorage.removeItem(DEMO_KEY);
+  } catch {
+    // storage unavailable
+  }
+}
+
 function Studio() {
   const [demo, setDemo] = useState(skipsStartPage);
-  if (demo) return <App />;
+  const [askAccess, setAskAccess] = useState(false);
+
+  const showStartPage = (withForm: boolean) => {
+    rememberDemo(false);
+    // Drop game deep-link parameters so a reload stays on the start page
+    window.history.replaceState(null, '', window.location.pathname);
+    setAskAccess(withForm);
+    setDemo(false);
+  };
+
+  if (demo) {
+    return (
+      <>
+        <App />
+        {hasSidebar() && (
+          <DemoSidebar onStartPage={() => showStartPage(false)} onRequestAccess={() => showStartPage(true)} />
+        )}
+      </>
+    );
+  }
   return (
     <StartPage
+      initialForm={askAccess}
       onDemo={() => {
-        try {
-          sessionStorage.setItem(DEMO_KEY, '1');
-        } catch {
-          // storage unavailable
-        }
+        rememberDemo(true);
         setDemo(true);
       }}
     />
