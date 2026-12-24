@@ -13,7 +13,7 @@ import { KenoCabinet, type KenoPlayConfig } from './components/games/studio/Keno
 import { HOURDROP_URL, clearToken, hourdrop } from './api';
 import './hd.css';
 import GameTile from '../GameTile';
-import WalletPicker, { type SideWallet } from './WalletPicker';
+import WalletPicker, { type SideWallet, type WalletId } from './WalletPicker';
 import { startScene } from '../startScene';
 
 const SLOTS = ['iron-megaways', 'solar-hive', 'vault-breaker', 'forge-reactor', 'neon-drum'] as const;
@@ -21,6 +21,8 @@ const SLOTS = ['iron-megaways', 'solar-hive', 'vault-breaker', 'forge-reactor', 
 interface Session {
   username: string;
   balance: number;
+  wallet?: WalletId;
+  main?: { balance: number };
   rain?: SideWallet;
   bonus?: SideWallet;
   fairness: { serverSeedHash: string; clientSeed: string; nonce: number };
@@ -108,7 +110,7 @@ export default function HourDropApp() {
     bet,
     muted,
     turbo,
-    walletLabel: 'main',
+    walletLabel: session.wallet ?? 'main',
     onWalletToggle: () => undefined,
     onBackToLobby: () => {
       onRoundDone();
@@ -132,7 +134,13 @@ export default function HourDropApp() {
             <h1 className="text-xl font-extrabold">HourDrop Studio</h1>
             <p className="text-sm text-slate-400">{session.username}</p>
           </div>
-          <WalletPicker balance={session.balance} rain={session.rain} bonus={session.bonus} />
+          <WalletPicker
+            selected={session.wallet ?? 'main'}
+            main={session.main?.balance ?? session.balance}
+            rain={session.rain}
+            bonus={session.bonus}
+            onSelect={async (wallet) => setSession(await hourdrop<Session>('/api/studio/wallet', { wallet }))}
+          />
         </header>
         <div className="grid grid-cols-3 gap-2">
           {SLOTS.map((id) => (
