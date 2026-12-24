@@ -1,6 +1,5 @@
-/** Talks to HourDrop. The token arrives in the URL fragment from HourDrop's launch link. */
+/** Talks to HourDrop. The token comes from a one-time code, or from the URL fragment of a launch link. */
 export const HOURDROP_URL: string = (import.meta as any).env?.VITE_HOURDROP_URL || 'https://hourdrop.online';
-export const connectUrl = `${HOURDROP_URL}/?connect=studio`;
 
 const KEY = 'hd_studio_token';
 let token = '';
@@ -35,4 +34,10 @@ export async function hourdrop<T>(path: string, body?: unknown): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'HourDrop is unavailable. Check your balance before trying again.');
   return data as T;
+}
+
+/** Swaps a one-time code from HourDrop for a studio token, kept for this tab only */
+export async function connectWithCode(code: string): Promise<void> {
+  const data = await hourdrop<{ token: string }>('/api/studio/connect', { code });
+  sessionStorage.setItem(KEY, data.token);
 }

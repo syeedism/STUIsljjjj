@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { startScene } from './startScene';
-import { connectUrl } from './hd/api';
 
 const FIELDS = [
   { name: 'casinoName', label: 'Casino name', type: 'text', max: 64 },
@@ -48,7 +47,7 @@ export default function StartPage({ onDemo, initialForm = false }: { onDemo: () 
           Play Demo
           <span className="block text-xs font-normal text-slate-400">Free play. Demo payouts do not reflect real odds.</span>
         </button>
-        <a href={connectUrl} className="block w-full rounded-xl bg-[#f2b824] p-4 text-center font-bold text-black">
+        <a href="/?connect=1" className="block w-full rounded-xl bg-[#f2b824] p-4 text-center font-bold text-black">
           Connect HourDrop
           <span className="block text-xs font-normal">Play with your HourDrop wallet</span>
         </a>
