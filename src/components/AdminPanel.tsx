@@ -1,3 +1,4 @@
+import PartnerRequests from './PartnerRequests';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Activity,
@@ -150,7 +151,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
-  const [tab, setTab] = useState<'overview' | 'tables' | 'mtt' | 'hands' | 'operators' | 'bridge' | 'settings'>('overview');
+  const [tab, setTab] = useState<'overview' | 'tables' | 'mtt' | 'hands' | 'operators' | 'requests' | 'bridge' | 'settings'>('overview');
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [bridgeStatus, setBridgeStatus] = useState<AdminBridgeStatus | null>(null);
   const [operators, setOperators] = useState<AdminOperator[]>([]);
@@ -499,6 +500,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
           { id: 'mtt', label: 'MTT Tournaments', icon: Trophy },
           { id: 'hands', label: 'Hand Audit', icon: Shield },
           { id: 'operators', label: 'Operators', icon: KeyRound },
+          { id: 'requests', label: 'Casino Requests', icon: KeyRound },
           { id: 'bridge', label: 'API Bridge', icon: Plug },
           { id: 'settings', label: 'Settings', icon: Settings },
         ].map(({ id, label, icon: Icon }) => (
@@ -1195,6 +1197,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onClose }) => {
                 </table>
               </div>
             </div>
+          ) : tab === 'requests' ? (
+            <PartnerRequests adminFetch={adminFetch} />
           ) : tab === 'bridge' ? (
             (() => {
               const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://your-service.onrender.com';

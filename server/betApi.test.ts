@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 delete process.env.DATABASE_URL;
 delete process.env.ADMIN_PASSWORD;
 delete process.env.ADMIN_PASSWORD_HASH;
+process.env.ALLOW_OPERATOR_REAL_BETS = 'true';
 process.env.CASINO_JWT_SECRET = '0123456789abcdef0123456789abcdef';
 process.env.PROVIDER_OPERATORS_JSON = JSON.stringify([
   {
@@ -169,6 +170,15 @@ test('a payout that keeps failing is held, not refunded or replayable', async ()
     return;
   }
   assert.fail('no winning round in 200 bets');
+});
+
+test('casino wallets are not touched until real-money play is enabled', async () => {
+  delete process.env.ALLOW_OPERATOR_REAL_BETS;
+  const start = host.balance;
+  const r = await call('/bet', keno('blocked', 1, [1, 2]), operatorToken());
+  process.env.ALLOW_OPERATOR_REAL_BETS = 'true';
+  assert.equal(r.status, 403);
+  assert.equal(host.balance, start);
 });
 
 test('admin login is disabled when no password is configured', () => {
