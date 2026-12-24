@@ -10,7 +10,6 @@ import {
   MessageSquare,
   Plus,
   Send,
-  Shield,
   ShieldCheck,
   Trophy,
   Users,
@@ -995,16 +994,6 @@ export const PokerCabinet: React.FC<PokerCabinetProps> = ({
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">Fair</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            data-testid="poker-admin-button"
-            className="h-8 px-2.5 rounded-lg border border-[#f2b824]/40 bg-[#f2b824]/12 hover:bg-[#f2b824]/25 text-[#fde047] text-xs font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <Shield className="w-3.5 h-3.5" />
-            <span>Admin</span>
           </button>
 
           <button
