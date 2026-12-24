@@ -10,7 +10,7 @@ import type { StudioPlayResult, StudioRoundData } from './games/studio/replay';
 import { slotAudio } from './lib/studioAudio';
 import { PatternSlotCabinet } from './components/games/studio/PatternSlotCabinet';
 import { KenoCabinet, type KenoPlayConfig } from './components/games/studio/KenoCabinet';
-import { HOURDROP_URL, clearToken, hourdrop, connectUrl } from './api';
+import { HOURDROP_URL, clearToken, hourdrop } from './api';
 import './hd.css';
 import GameTile from '../GameTile';
 import WalletPicker from './WalletPicker';
@@ -93,7 +93,7 @@ export default function HourDropApp() {
       <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col items-center justify-center gap-4 p-6 text-center">
         <p>{error || 'Connecting to HourDrop…'}</p>
         {error && (
-          <a href={connectUrl} onClick={clearToken} className="rounded-xl bg-[#f2b824] px-5 py-3 font-bold text-black">
+          <a href="/?connect=1" onClick={clearToken} className="rounded-xl bg-[#f2b824] px-5 py-3 font-bold text-black">
             Reconnect with HourDrop
           </a>
         )}
