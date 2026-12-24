@@ -3,6 +3,8 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import StartPage from './StartPage.tsx';
 import DemoSidebar from './DemoSidebar.tsx';
+import ConnectScreen from './ConnectScreen.tsx';
+import HoloBackground from './HoloBackground.tsx';
 import HourDropApp from './hd/HourDropApp.tsx';
 import {readToken} from './hd/api.ts';
 import './index.css';
@@ -71,4 +73,10 @@ function Studio() {
 
 // With a HourDrop launch token: real-money mode. Otherwise the start page or the demo.
 const hasHourDropToken = Boolean(readToken());
-createRoot(document.getElementById('root')!).render(hasHourDropToken ? <HourDropApp /> : <Studio />);
+const wantsConnect = new URLSearchParams(window.location.search).has('connect');
+createRoot(document.getElementById('root')!).render(
+  <>
+    {hasHourDropToken ? <HourDropApp /> : wantsConnect ? <ConnectScreen /> : <Studio />}
+    <HoloBackground />
+  </>,
+);

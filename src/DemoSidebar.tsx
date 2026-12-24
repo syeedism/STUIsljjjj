@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { connectUrl } from './hd/api';
 
 /** The start page's three choices, reachable while playing the demo */
 export default function DemoSidebar({ onStartPage, onRequestAccess }: { onStartPage: () => void; onRequestAccess: () => void }) {
@@ -31,7 +30,7 @@ export default function DemoSidebar({ onStartPage, onRequestAccess }: { onStartP
               Play Demo
               <span className="block text-xs font-normal text-slate-400">You are playing it now</span>
             </button>
-            <a href={connectUrl} className={`${item} border-[#f2b824] bg-[#f2b824] text-black`}>
+            <a href="/?connect=1" className={`${item} border-[#f2b824] bg-[#f2b824] text-black`}>
               Connect HourDrop
               <span className="block text-xs font-normal">Play with your HourDrop wallet</span>
             </a>
