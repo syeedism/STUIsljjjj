@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { startScene } from './startScene';
 import { connectUrl } from './hd/api';
 
 const FIELDS = [
@@ -15,6 +16,8 @@ export default function StartPage({ onDemo }: { onDemo: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [sentId, setSentId] = useState('');
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => (canvas.current ? startScene(canvas.current) : undefined), []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -37,8 +40,9 @@ export default function StartPage({ onDemo }: { onDemo: () => void }) {
   };
 
   return (
-    <main className="min-h-screen bg-[#07090e] text-slate-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md space-y-4">
+    <main className="relative min-h-screen bg-[#07090e] text-slate-100 flex items-center justify-center p-6">
+      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none fixed inset-0 h-full w-full" />
+      <div className="relative z-10 w-full max-w-md space-y-4 rounded-2xl border border-white/10 bg-[#07090e]/80 p-5 shadow-2xl backdrop-blur-sm">
         <h1 className="text-3xl font-extrabold text-center">HourDrop Studio</h1>
         <button type="button" onClick={onDemo} className="w-full rounded-xl border border-white/20 bg-white/5 p-4 font-bold cursor-pointer">
           Play Demo
