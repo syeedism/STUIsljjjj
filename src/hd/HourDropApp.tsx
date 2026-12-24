@@ -13,7 +13,7 @@ import { KenoCabinet, type KenoPlayConfig } from './components/games/studio/Keno
 import { HOURDROP_URL, clearToken, hourdrop } from './api';
 import './hd.css';
 import GameTile from '../GameTile';
-import WalletPicker from './WalletPicker';
+import WalletPicker, { type SideWallet } from './WalletPicker';
 import { startScene } from '../startScene';
 
 const SLOTS = ['iron-megaways', 'solar-hive', 'vault-breaker', 'forge-reactor', 'neon-drum'] as const;
@@ -21,6 +21,8 @@ const SLOTS = ['iron-megaways', 'solar-hive', 'vault-breaker', 'forge-reactor', 
 interface Session {
   username: string;
   balance: number;
+  rain?: SideWallet;
+  bonus?: SideWallet;
   fairness: { serverSeedHash: string; clientSeed: string; nonce: number };
 }
 
@@ -130,7 +132,7 @@ export default function HourDropApp() {
             <h1 className="text-xl font-extrabold">HourDrop Studio</h1>
             <p className="text-sm text-slate-400">{session.username}</p>
           </div>
-          <WalletPicker balance={session.balance} />
+          <WalletPicker balance={session.balance} rain={session.rain} bonus={session.bonus} />
         </header>
         <div className="grid grid-cols-3 gap-2">
           {SLOTS.map((id) => (

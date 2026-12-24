@@ -1,10 +1,17 @@
 import { useState } from 'react';
 
-// The studio can only play from the main wallet. The others are listed so players know where they stand.
-const OTHERS = ['Bonus wallet', 'Rain wallet'];
+export interface SideWallet {
+  balance: number;
+  wagerLeft: number;
+}
 
-export default function WalletPicker({ balance }: { balance: number }) {
+/** All three HourDrop wallets. Only the main wallet can be played in the studio. */
+export default function WalletPicker({ balance, rain, bonus }: { balance: number; rain?: SideWallet; bonus?: SideWallet }) {
   const [open, setOpen] = useState(false);
+  const others = [
+    { name: 'Rain wallet', wallet: rain },
+    { name: 'Bonus wallet', wallet: bonus },
+  ];
   return (
     <>
       <button
@@ -23,14 +30,19 @@ export default function WalletPicker({ balance }: { balance: number }) {
               <h2 className="font-extrabold">Wallets</h2>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close wallets" className="px-2 text-xl cursor-pointer">×</button>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-pressed="true" className="flex w-full items-center justify-between rounded-xl border border-[#f2b824] bg-[#f2b824]/10 p-3 cursor-pointer">
-              <span className="font-bold">✓ Main wallet</span>
+            <div className="flex items-center justify-between rounded-xl border border-[#f2b824] bg-[#f2b824]/10 p-3">
+              <span className="font-bold">✓ Main wallet<span className="block text-xs font-normal text-slate-400">Used for studio games</span></span>
               <span className="font-mono text-[#f2b824]">{balance.toFixed(2)} USDT</span>
-            </button>
-            {OTHERS.map((name) => (
-              <div key={name} aria-disabled="true" className="flex items-center justify-between rounded-xl border border-white/10 p-3 text-slate-500">
-                <span>{name}</span>
-                <span className="text-xs">Not available in studio yet</span>
+            </div>
+            {others.map(({ name, wallet }) => (
+              <div key={name} className="flex items-center justify-between rounded-xl border border-white/10 p-3">
+                <span className="font-bold">
+                  {name}
+                  <span className="block text-xs font-normal text-slate-500">
+                    {wallet && wallet.wagerLeft > 0 ? `$${wallet.wagerLeft.toFixed(2)} left to wager` : 'View only here'}
+                  </span>
+                </span>
+                <span className="font-mono text-slate-200">{wallet ? `${wallet.balance.toFixed(2)} USDT` : '—'}</span>
               </div>
             ))}
           </div>
