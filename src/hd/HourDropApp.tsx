@@ -1,0 +1,144 @@
+/**
+ * Real-money mode: the studio only draws the games. HourDrop (hourdrop.online) decides every result, moves the
+ * wallet and proves fairness. The cabinets and game types in this folder are copied from the HourDrop repo, so
+ * update them together with it.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BET_STEPS, getSlotById } from './games/studio/catalog';
+import { getKenoPayTable, type KenoDrawResult } from './games/studio/kenoEngine';
+import type { StudioPlayResult, StudioRoundData } from './games/studio/replay';
+import { slotAudio } from './lib/studioAudio';
+import { PatternSlotCabinet } from './components/games/studio/PatternSlotCabinet';
+import { KenoCabinet, type KenoPlayConfig } from './components/games/studio/KenoCabinet';
+import { HOURDROP_URL, clearToken, hourdrop, connectUrl } from './api';
+import './hd.css';
+
+const SLOTS = ['iron-megaways', 'solar-hive', 'vault-breaker', 'forge-reactor', 'neon-drum'] as const;
+
+interface Session {
+  username: string;
+  balance: number;
+  fairness: { serverSeedHash: string; clientSeed: string; nonce: number };
+}
+
+interface Played extends Session {
+  payout: number;
+  multiplier: number;
+  data: any;
+}
+
+export default function HourDropApp() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [error, setError] = useState('');
+  const [game, setGame] = useState<string | null>(null);
+  const [bet, setBet] = useState(1);
+  const [turbo, setTurbo] = useState(false);
+  const [muted, setMuted] = useState(() => slotAudio.isMuted());
+  const [held, setHeld] = useState(0);
+  const pending = useRef<Played | null>(null);
+  slotAudio.setMuted(muted);
+
+  useEffect(() => {
+    hourdrop<Session>('/api/studio/session')
+      .then(setSession)
+      .catch((e) => setError(e.message));
+  }, []);
+
+  const play = useCallback(
+    async (gameId: string, params: unknown) => {
+      const res = await hourdrop<Played>('/api/studio/play', { gameId, betAmount: bet, params });
+      pending.current = res;
+      setHeld(bet);
+      return res;
+    },
+    [bet]
+  );
+
+  const onSlotPlay = useCallback(async (): Promise<StudioPlayResult> => {
+    const res = await play(game!, { bet });
+    const replay = res.data?.replay as StudioRoundData | undefined;
+    if (!replay?.spins?.length) throw new Error('Round data missing. Check your balance on HourDrop.');
+    return { round: replay, payout: res.payout, bet };
+  }, [play, game, bet]);
+
+  const onKenoPlay = useCallback(
+    async (cfg: KenoPlayConfig): Promise<KenoDrawResult> => {
+      const res = await play('golden-keno', cfg);
+      return {
+        ...res.data,
+        bet,
+        multiplier: res.multiplier,
+        payout: res.payout,
+        table: getKenoPayTable(cfg.boardSize, cfg.picks.length, cfg.mode),
+      };
+    },
+    [play, bet]
+  );
+
+  // The shown balance changes only after the animation, so it does not give the result away
+  const onRoundDone = useCallback(() => {
+    if (pending.current) setSession(pending.current);
+    pending.current = null;
+    setHeld(0);
+  }, []);
+
+  if (error || !session) {
+    return (
+      <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <p>{error || 'Connecting to HourDrop…'}</p>
+        {error && (
+          <a href={connectUrl} onClick={clearToken} className="rounded-xl bg-[#f2b824] px-5 py-3 font-bold text-black">
+            Reconnect with HourDrop
+          </a>
+        )}
+      </div>
+    );
+  }
+
+  const shared = {
+    balance: Math.max(0, session.balance - held),
+    bet,
+    muted,
+    turbo,
+    walletLabel: 'main',
+    onWalletToggle: () => undefined,
+    onBackToLobby: () => {
+      onRoundDone();
+      setGame(null);
+    },
+    onBetChange: (b: number) => setBet(Math.min(BET_STEPS[BET_STEPS.length - 1], Math.max(BET_STEPS[0], b))),
+    onToggleMute: () => setMuted((m) => !m),
+    onToggleTurbo: () => setTurbo((t) => !t),
+    onRoundDone,
+  };
+
+  if (game === 'golden-keno') return <KenoCabinet {...shared} onPlay={onKenoPlay} />;
+  if (game) return <PatternSlotCabinet key={game} {...shared} slot={getSlotById(game)!} onPlay={onSlotPlay} />;
+
+  return (
+    <div className="min-h-screen bg-[#07090e] text-slate-100 p-6 max-w-lg mx-auto space-y-4">
+      <h1 className="text-2xl font-extrabold">HourDrop Studio</h1>
+      <p className="text-slate-300">
+        {session.username} · {session.balance.toFixed(2)} USDT (HourDrop main wallet)
+      </p>
+      <div className="grid grid-cols-2 gap-3">
+        {[...SLOTS, 'golden-keno'].map((id) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setGame(id)}
+            className="rounded-xl border border-white/15 bg-white/5 p-4 text-left font-bold cursor-pointer"
+          >
+            {getSlotById(id)?.title ?? 'Golden Keno'}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-slate-500 break-all">
+        Provably fair · seed hash {session.fairness.serverSeedHash} · next nonce {session.fairness.nonce}
+      </p>
+      <a href={HOURDROP_URL} className="text-sm text-[#f2b824] underline">
+        Deposit, withdraw and verify on HourDrop
+      </a>
+    </div>
+  );
+}

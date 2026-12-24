@@ -1,0 +1,129 @@
+/* Styles the copied cabinets need, from the HourDrop main stylesheet. */
+.animate-card-deal {
+  animation: valence-card-deal 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.game-engine-shell .animate-card-deal {
+  animation-duration: 540ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-game-pop,
+  .animate-tile-flip,
+  .animate-card-deal,
+  .animate-board-shake,
+  .animate-dice-tumble,
+  .animate-dice-spin,
+  .animate-win-ring,
+  .animate-win-burst,
+  .animate-rocket-hover,
+  .animate-prism-spin,
+  .animate-slot-bounce,
+  .animate-scale-pop,
+  .animate-scale-breathe,
+  .animate-card-enter,
+  .animate-ambient-float,
+  .animate-fade-up,
+  .animate-aurora,
+  .animate-shimmer-sweep,
+  .animate-hourdrop-wing-left,
+  .animate-hourdrop-wing-right,
+  .animate-hourdrop-pillar-drop,
+  .animate-hourdrop-emblem-reveal,
+  .animate-hourdrop-sand-fall,
+  .animate-hourdrop-ring-pulse,
+  .animate-hourdrop-bar-fill,
+  .folder-hologram-proj,
+  .animate-hologram-scan,
+  .animate-folder-open,
+  .animate-folder-item,
+  .animate-gold-shimmer,
+  .animate-reel-strip,
+  .animate-reel-strip-turbo,
+  .animate-reel-land,
+  .animate-tile-sheen,
+  .animate-payline-draw,
+  .animate-win-pulse,
+  .animate-pillar-rise,
+  .animate-ray-slow,
+  .animate-ludo-dice-shake,
+  .animate-ludo-pawn-hop,
+  .animate-ludo-legal-pulse,
+  .animate-ludo-capture-ring,
+  .animate-poker-card-deal,
+  .animate-poker-card-flip,
+  .animate-poker-chip-drop,
+  .animate-poker-winner-aura,
+  .animate-balance-bump,
+  .animate-balance-orbit,
+  .animate-sidebar-enter,
+  .animate-drawer-in-left,
+  .animate-drawer-in-right,
+  .animate-drawer-out-left,
+  .animate-drawer-out-right,
+  .animate-chat-open-right,
+  .animate-chat-close-right,
+  .animate-backdrop-fade,
+  .animate-backdrop-fade-out,
+  .animate-wallet-detail-in,
+  .animate-wallet-detail-out,
+  .animate-wallet-switcher-in,
+  .animate-wallet-switcher-out {
+    animation: none !important;
+    transition: none !important;
+  }
+  .mobile-bottom-nav-item,
+  .mobile-brand-tab,
+  .rain-mode-tab,
+  .mobile-quick-menu-item {
+    transition: none !important;
+  }
+  .home-hero-logo-glow,
+  .home-hero-aurora,
+  .panel-animated-bg::before,
+  .mobile-brand-logo {
+    animation: none !important;
+  }
+  .valence-card-hover:hover,
+  .group:hover .folder-cover-3d,
+  .group:focus-visible .folder-cover-3d,
+  .group:hover .folder-sheet-left,
+  .group:hover .folder-sheet-right,
+  .group:hover .folder-hologram-proj {
+    transform: none;
+  }
+  .game-engine-atmosphere *,
+  .game-engine-scanline,
+  .game-live-dot,
+  .game-engine-panel-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes valence-card-deal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.84) rotate(-5deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, 2px, 0) scale(1.03) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes game-engine-scanline {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translateX(-16%);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateX(16%);
+  }
+}
