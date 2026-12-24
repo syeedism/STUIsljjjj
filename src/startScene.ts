@@ -141,7 +141,18 @@ const PLAY: Record<Kind, (c: Ctx, t: number, seed: number, accent: string) => vo
   },
 };
 
-function card(c: Ctx, game: (typeof GAMES)[number], t: number, seed: number) {
+// The glow is slow to draw, so each card's frame is drawn once and then reused
+const PAD = 40;
+const frames = new Map<string, HTMLCanvasElement>();
+
+function cardFrame(game: (typeof GAMES)[number]) {
+  let sprite = frames.get(game.title);
+  if (sprite) return sprite;
+  sprite = document.createElement('canvas');
+  sprite.width = W + PAD * 2;
+  sprite.height = H + PAD * 2;
+  const c = sprite.getContext('2d')!;
+  c.translate(PAD, PAD);
   c.shadowColor = game.accent;
   c.shadowBlur = 28;
   c.fillStyle = '#0d111b';
@@ -153,7 +164,15 @@ function card(c: Ctx, game: (typeof GAMES)[number], t: number, seed: number) {
   c.stroke();
   c.shadowBlur = 0;
   c.fillStyle = game.accent;
+  c.font = 'bold 13px system-ui, sans-serif';
+  c.textAlign = 'center';
   c.fillText(game.title, W / 2, 24);
+  frames.set(game.title, sprite);
+  return sprite;
+}
+
+function card(c: Ctx, game: (typeof GAMES)[number], t: number, seed: number) {
+  c.drawImage(cardFrame(game), -PAD, -PAD);
   c.save();
   c.beginPath();
   c.rect(8, 34, W - 16, H - 42);
