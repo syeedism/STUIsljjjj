@@ -1,0 +1,232 @@
+{
+  "slot": "frostvein-ways",
+  "version": 1,
+  "rtp": "96.36%",
+  "themeBible": {
+    "palette": {
+      "night": "#06122b",
+      "ice": "#0d2a4d",
+      "frame": "#081a36",
+      "cell": "#0c2244",
+      "cellAlt": "#102a52",
+      "aurora": "#5cffc2",
+      "violet": "#b18cff",
+      "frost": "#bfe9ff",
+      "snow": "#f2f8ff",
+      "ink": "#030a18"
+    },
+    "rimLighting": {
+      "key": "cold moonlight #e6f4ff from the upper right, 2.2 units wide in the 100-unit symbol box",
+      "fill": "aurora green #5cffc2 at 55.00000000000001% from the lower left"
+    },
+    "safeZones": {
+      "symbolArt": "x 10 to 90, y 10 to 90 of the 100-unit symbol box (WILD and BONUS labels sit at y 80 to 95)",
+      "badge": "x 62 to 96, y 4 to 26 (ice wild multiplier)",
+      "framePadding": "3% of the reel frame width",
+      "hudBand": "44px above the reels for the ways counter and free spins"
+    },
+    "music": {
+      "bpm": 84,
+      "key": "B natural minor",
+      "progression": "Bm - G - D - A, one chord per bar",
+      "eighthMs": 357.14
+    },
+    "masterStyleSheet": "art.ts MASTER_DEFS: every symbol, the lobby poster and the sprite sheets share these gradients and rim lights"
+  },
+  "timing": {
+    "unit": "eighth note (357.14 ms; half in turbo; 0.6x with reduced motion)",
+    "spinStartsOn": "the next eighth note of the music clock",
+    "firstReelStop": 4,
+    "reelStopGap": 1,
+    "winHold": {
+      "default": 4,
+      "tier3Plus": 6
+    },
+    "freeSpinsBanner": 10,
+    "loops": "win pulse = 1 beat, aurora shimmer = 2 beats, snow = 4 to 7 bars; all loops animate transform or opacity only for 60fps"
+  },
+  "musicStates": {
+    "idle": {
+      "pad": 0.9,
+      "bass": 0.7,
+      "drums": 0.25,
+      "pluck": 0.8,
+      "lead": 0.8,
+      "arp": 0
+    },
+    "spin": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 0.8,
+      "pluck": 1,
+      "lead": 0.6,
+      "arp": 0.4
+    },
+    "feature": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 1,
+      "lead": 0.5,
+      "arp": 1
+    },
+    "bonus": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 1,
+      "lead": 1,
+      "arp": 1
+    }
+  },
+  "music": {
+    "engine": "src/slots/_kit/score.ts, composed in code with Web Audio, no audio files",
+    "stems": {
+      "pad": "glass",
+      "bass": "cello",
+      "drums": "frame",
+      "pluck": "celesta",
+      "lead": "whistle",
+      "arp": "bell"
+    },
+    "playerSwitch": "Music on/off button in the board top bar. Off silences the score only; sound effects keep playing and the clock keeps time. One switch for every slot on this engine, kept for the session, never stored."
+  },
+  "ducking": {
+    "bus": "music",
+    "rules": [
+      {
+        "on": "tier1|tier2|tier3",
+        "depth": 0.45,
+        "attackMs": 30,
+        "holdMs": 350,
+        "releaseMs": 600
+      },
+      {
+        "on": "tier4",
+        "depth": 0.25,
+        "attackMs": 40,
+        "holdMs": 1400,
+        "releaseMs": 900
+      },
+      {
+        "on": "fs_trigger",
+        "depth": 0.3,
+        "attackMs": 30,
+        "holdMs": 1000,
+        "releaseMs": 800
+      }
+    ],
+    "antiClipping": "music bus -> music switch, plus sfx bus -> compressor (threshold -10 dB, knee 6, ratio 8, attack 3 ms, release 150 ms) -> master gain 0.8; each win voice peaks at 0.07"
+  },
+  "winTiers": [
+    {
+      "id": "tier1",
+      "label": "Win",
+      "min": 0.0001
+    },
+    {
+      "id": "tier2",
+      "label": "Nice Win",
+      "min": 2
+    },
+    {
+      "id": "tier3",
+      "label": "Big Win",
+      "min": 12
+    },
+    {
+      "id": "tier4",
+      "label": "Aurora Win",
+      "min": 60
+    }
+  ],
+  "triggers": [
+    {
+      "state": "spin_start",
+      "when": "step.event is spin or fs_spin",
+      "music": "spin (bonus in free spins)",
+      "sfx": [
+        "spin_start"
+      ],
+      "visual": "every reel shows a moving symbol strip"
+    },
+    {
+      "state": "reel_grow",
+      "when": "a free spin lists reels in step.grew",
+      "sfx": [
+        "reel_grow"
+      ],
+      "visual": "the reel glows aurora green as it gains rows"
+    },
+    {
+      "state": "reel_stop",
+      "when": "each reel stops, left to right",
+      "sfx": [
+        "reel_stop"
+      ],
+      "visual": "reel lands with a small bounce; the ways counter updates after the last reel"
+    },
+    {
+      "state": "wild_land",
+      "when": "a reel stops with an Ice Wild (its top multiplier passed to wild_mult)",
+      "sfx": [
+        "wild_land",
+        "wild_mult"
+      ],
+      "visual": "wild glows with its x2, x3 or x5 badge"
+    },
+    {
+      "state": "aurora_land",
+      "when": "a reel stops with an Aurora Shard (count passed as arg)",
+      "sfx": [
+        "aurora_land"
+      ],
+      "visual": "shard shimmers violet"
+    },
+    {
+      "state": "win",
+      "when": "a step has wins",
+      "music": "ducked to 45%",
+      "sfx": [
+        "win_glow",
+        "tier1",
+        "tier2",
+        "tier3"
+      ],
+      "visual": "halo pulsing on the beat, light sweep, five sparks per cell, other cells dim"
+    },
+    {
+      "state": "fs_trigger",
+      "when": "step.event is fs_trigger",
+      "music": "bonus; ducked to 30%",
+      "sfx": [
+        "fs_trigger"
+      ],
+      "visual": "shards glow, banner with the spins won, violet frame glow for the round"
+    },
+    {
+      "state": "fs_end",
+      "when": "after the last free spin",
+      "sfx": [
+        "fs_end"
+      ],
+      "visual": "banner with the total"
+    },
+    {
+      "state": "big_win",
+      "when": "total is 12x or more",
+      "music": "ducked to 25% for tier4",
+      "sfx": [
+        "tier3",
+        "tier4"
+      ],
+      "visual": "turning light rays and a count-up"
+    },
+    {
+      "state": "idle",
+      "when": "the result has finished",
+      "music": "idle",
+      "visual": "snow falls and the aurora shimmers"
+    }
+  ]
+}

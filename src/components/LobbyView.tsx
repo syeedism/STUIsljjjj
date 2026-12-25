@@ -210,7 +210,7 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
             <div className="flex items-center gap-1 p-1 rounded-xl bg-[#14171f] border border-white/8 overflow-x-auto">
               {(
                 [
-                  { id: 'all', label: 'All (11)' },
+                  { id: 'all', label: `All (${4 + GUIDE_SLOT_IDS.length + SLOT_CATALOG.length})` },
                   { id: 'board', label: 'Poker & Live' },
                   { id: 'keno', label: 'Keno' },
                   { id: 'ways', label: 'Megaways & Drum' },

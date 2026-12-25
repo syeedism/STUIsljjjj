@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="672" viewBox="0 0 384 672">
+<defs>
+<linearGradient id="ef-rim" x1="0" y1="1" x2="1" y2="0">
+  <stop offset="0" stop-color="#ffb36b"/>
+  <stop offset="0.5" stop-color="#ffb36b" stop-opacity="0.15"/>
+  <stop offset="1" stop-color="#9fb3c8" stop-opacity="0.55"/>
+</linearGradient>
+<linearGradient id="ef-iron" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#d9e3ee"/>
+  <stop offset="0.45" stop-color="#9fb3c8"/>
+  <stop offset="1" stop-color="#4a5868"/>
+</linearGradient>
+<linearGradient id="ef-hot" x1="0" y1="1" x2="0" y2="0">
+  <stop offset="0" stop-color="#b8240f"/>
+  <stop offset="0.5" stop-color="#ff8a1f"/>
+  <stop offset="1" stop-color="#ffe08a"/>
+</linearGradient>
+<linearGradient id="ef-wood" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#a8683a"/>
+  <stop offset="1" stop-color="#5a2e14"/>
+</linearGradient>
+<radialGradient id="ef-stone" cx="0.4" cy="0.35" r="0.75">
+  <stop offset="0" stop-color="#4a3a34"/>
+  <stop offset="1" stop-color="#221815"/>
+</radialGradient>
+<radialGradient id="ef-coin" cx="0.4" cy="0.35" r="0.75">
+  <stop offset="0" stop-color="#fff1b0"/>
+  <stop offset="0.35" stop-color="#ffc94a"/>
+  <stop offset="0.75" stop-color="#ff8a1f"/>
+  <stop offset="1" stop-color="#9a2a0c"/>
+</radialGradient>
+<radialGradient id="ef-glow" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#ff8a1f" stop-opacity="0.6"/>
+  <stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<svg x="0" y="0" width="96" height="96" viewBox="0 0 100 100">
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><rect x="22" y="16" width="56" height="26" rx="4"/><rect x="45" y="40" width="10" height="46" rx="3"/></g>
+<rect x="45" y="38" width="10" height="50" rx="3" fill="url(#ef-wood)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M45 70 H55 M45 76 H55" stroke="#3a1a08" stroke-width="2"/>
+<path d="M20 18 H76 L82 24 V36 L76 42 H20 Z" fill="url(#ef-iron)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M60 18 H76 L82 24 V36 L76 42 H60 Z" fill="url(#ef-hot)" opacity="0.95"/>
+<path d="M24 22 H56" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg x="96" y="0" width="96" height="96" viewBox="0 0 100 100">
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M20 60 C20 26 80 26 80 60 L76 84 L24 84 Z"/></g>
+<path d="M50 10 L56 26 L44 26 Z" fill="url(#ef-hot)"/>
+<path d="M20 58 C20 26 80 26 80 58 L76 84 L60 84 L58 62 L42 62 L40 84 L24 84 Z" fill="url(#ef-iron)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 52 H70 L66 58 H34 Z" fill="#0d0503"/>
+<path d="M50 30 V62" stroke="#4a5868" stroke-width="4"/>
+<path d="M28 44 C30 34 38 30 46 30" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="26" cy="70" r="2" fill="#ffc94a"/><circle cx="74" cy="70" r="2" fill="#ffc94a"/></svg>
+<svg x="192" y="0" width="96" height="96" viewBox="0 0 100 100">
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M50 12 L82 22 C82 54 72 76 50 88 C28 76 18 54 18 22 Z"/></g>
+<path d="M50 12 L82 22 C82 54 72 76 50 88 C28 76 18 54 18 22 Z" fill="url(#ef-wood)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M50 12 L82 22 C82 54 72 76 50 88 C28 76 18 54 18 22 Z" fill="none" stroke="url(#ef-iron)" stroke-width="5"/>
+<circle cx="50" cy="46" r="13" fill="url(#ef-hot)" stroke="url(#ef-iron)" stroke-width="3"/>
+<path d="M50 20 V33 M50 59 V80 M24 46 H37 M63 46 H76" stroke="url(#ef-iron)" stroke-width="4"/></svg>
+<svg x="288" y="0" width="96" height="96" viewBox="0 0 100 100">
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M16 30 L66 20 L66 80 L16 70 Z"/></g>
+<path d="M66 44 H84 L88 50 L84 56 H66 Z" fill="url(#ef-iron)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M14 30 L66 20 L66 80 L14 70 Z" fill="url(#ef-wood)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M22 36 L58 30 M22 50 L58 50 M22 64 L58 70" stroke="#ffcf9a" stroke-opacity="0.55" stroke-width="2.4"/>
+<path d="M14 30 L6 26 M14 70 L6 74" stroke="url(#ef-iron)" stroke-width="4" stroke-linecap="round"/>
+<path d="M88 42 C92 46 92 54 88 58" fill="none" stroke="#ff8a1f" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg x="0" y="96" width="96" height="96" viewBox="0 0 100 100">
+<path d="M28 16 L70 12 L86 34 L82 78 L54 90 L20 80 L14 40 Z" fill="url(#ef-stone)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 24 L66 20 M18 46 L22 70" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+<g fill="none" stroke="#ff9b54" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"><path d="M50 28 V74 M50 28 L36 44 M50 28 L64 44 M38 58 L62 58"/></g>
+<g fill="none" stroke="#ff9b54" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M50 28 V74 M50 28 L36 44 M50 28 L64 44 M38 58 L62 58"/></g></svg>
+<svg x="96" y="96" width="96" height="96" viewBox="0 0 100 100">
+<path d="M28 16 L70 12 L86 34 L82 78 L54 90 L20 80 L14 40 Z" fill="url(#ef-stone)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 24 L66 20 M18 46 L22 70" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+<g fill="none" stroke="#e8d3c2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"><path d="M36 28 V74 M64 28 V74 M36 51 H64"/></g>
+<g fill="none" stroke="#e8d3c2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M36 28 V74 M64 28 V74 M36 51 H64"/></g></svg>
+<svg x="192" y="96" width="96" height="96" viewBox="0 0 100 100">
+<path d="M28 16 L70 12 L86 34 L82 78 L54 90 L20 80 L14 40 Z" fill="url(#ef-stone)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 24 L66 20 M18 46 L22 70" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+<g fill="none" stroke="#8fe3ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"><path d="M34 30 L50 50 L66 30 M50 50 V74"/></g>
+<g fill="none" stroke="#8fe3ff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M34 30 L50 50 L66 30 M50 50 V74"/></g></svg>
+<svg x="288" y="96" width="96" height="96" viewBox="0 0 100 100">
+<path d="M28 16 L70 12 L86 34 L82 78 L54 90 L20 80 L14 40 Z" fill="url(#ef-stone)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 24 L66 20 M18 46 L22 70" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+<g fill="none" stroke="#5ee0b0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"><path d="M32 40 L42 30 L52 40 L62 30 L70 38 M32 64 L42 54 L52 64 L62 54 L70 62"/></g>
+<g fill="none" stroke="#5ee0b0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 40 L42 30 L52 40 L62 30 L70 38 M32 64 L42 54 L52 64 L62 54 L70 62"/></g></svg>
+<svg x="0" y="192" width="96" height="96" viewBox="0 0 100 100">
+<path d="M28 16 L70 12 L86 34 L82 78 L54 90 L20 80 L14 40 Z" fill="url(#ef-stone)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 24 L66 20 M18 46 L22 70" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+<g fill="none" stroke="#ffd86b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"><path d="M50 26 V76 M30 38 L70 64 M30 64 L70 38"/></g>
+<g fill="none" stroke="#ffd86b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M50 26 V76 M30 38 L70 64 M30 64 L70 38"/></g></svg>
+<svg x="96" y="192" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="48" r="46" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M50 10 C62 30 76 42 76 60 C76 76 64 84 50 84 C36 84 24 76 24 60 C24 42 38 30 50 10 Z"/></g>
+<path d="M50 10 C62 30 76 42 76 60 C76 76 64 84 50 84 C36 84 24 76 24 60 C24 42 38 30 50 10 Z" fill="url(#ef-hot)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M50 34 C56 44 64 50 64 60 C64 70 58 74 50 74 C42 74 36 70 36 60 C36 50 44 44 50 34 Z" fill="#ffe08a"/>
+<path d="M40 30 C36 40 32 46 32 54" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/>
+<rect x="33" y="80" width="34" height="15" rx="7.5" fill="#0d0503" stroke="#ff8a1f" stroke-width="1.6"/>
+<text x="50" y="91.5" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="900" fill="#ff8a1f">WILD</text></svg>
+<svg x="192" y="192" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/></svg>
+<svg x="288" y="192" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="52" r="44" fill="#9fb3c8" fill-opacity="0.15"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M12 34 H78 C78 46 68 52 60 54 L64 76 H36 L40 54 C30 52 22 46 12 34 Z"/></g>
+<path d="M10 32 H80 C80 44 70 52 60 54 L64 74 H36 L40 54 C30 52 20 44 10 32 Z" fill="url(#ef-iron)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="28" y="74" width="44" height="8" rx="2" fill="#4a5868" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M18 36 H74" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M50 10 V22 M40 14 L46 24 M60 14 L54 24" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"/></svg>
+<svg x="0" y="288" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="52" r="44" fill="#ff4d3d" fill-opacity="0.16"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M18 30 H82 L74 82 H26 Z"/></g>
+<path d="M18 30 H82 L74 82 H26 Z" fill="url(#ef-iron)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<ellipse cx="50" cy="30" rx="32" ry="8" fill="url(#ef-hot)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 30 C34 22 40 26 44 20 C48 26 56 18 58 26 C62 22 68 26 70 30 Z" fill="#ffe08a"/>
+<path d="M14 40 L22 40 M78 40 L86 40" stroke="url(#ef-iron)" stroke-width="5" stroke-linecap="round"/>
+<path d="M30 44 L34 74" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg x="96" y="288" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="56.48" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" font-weight="900" fill="#3a0f02">0.5×</text></svg>
+<svg x="192" y="288" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">1×</text></svg>
+<svg x="288" y="288" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">2×</text></svg>
+<svg x="0" y="384" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">3×</text></svg>
+<svg x="96" y="384" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">4×</text></svg>
+<svg x="192" y="384" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">5×</text></svg>
+<svg x="288" y="384" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">8×</text></svg>
+<svg x="0" y="480" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">10×</text></svg>
+<svg x="96" y="480" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">15×</text></svg>
+<svg x="192" y="480" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" fill="url(#ef-glow)"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><polygon points="50,12 82,30 82,70 50,88 18,70 18,30"/></g>
+<polygon points="50,12 82,30 82,70 50,88 18,70 18,30" fill="url(#ef-coin)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="50,20 75,34 75,66 50,80 25,66 25,34" fill="none" stroke="#9a2a0c" stroke-width="2"/>
+<path d="M26 32 L50 18" stroke="#ffffff" stroke-opacity="0.75" stroke-width="3" stroke-linecap="round"/><text x="50" y="58.28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="23" font-weight="900" fill="#3a0f02">25×</text></svg>
+<svg x="288" y="480" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="52" r="44" fill="#9fb3c8" fill-opacity="0.15"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M12 34 H78 C78 46 68 52 60 54 L64 76 H36 L40 54 C30 52 22 46 12 34 Z"/></g>
+<path d="M10 32 H80 C80 44 70 52 60 54 L64 74 H36 L40 54 C30 52 20 44 10 32 Z" fill="url(#ef-iron)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<rect x="28" y="74" width="44" height="8" rx="2" fill="#4a5868" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M18 36 H74" stroke="#ffffff" stroke-opacity="0.6" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M50 10 V22 M40 14 L46 24 M60 14 L54 24" stroke="#ffc94a" stroke-width="3" stroke-linecap="round"/><rect x="24" y="40" width="52" height="20" rx="6" fill="#0d0503" stroke="#ffc94a" stroke-width="1.6"/>
+<text x="50" y="55" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="900" fill="#ffc94a">5×</text></svg>
+<svg x="0" y="576" width="96" height="96" viewBox="0 0 100 100">
+<circle cx="50" cy="52" r="44" fill="#ff4d3d" fill-opacity="0.16"/>
+<g opacity="0.5" transform="translate(2.5 3.5)" fill="#030100"><path d="M18 30 H82 L74 82 H26 Z"/></g>
+<path d="M18 30 H82 L74 82 H26 Z" fill="url(#ef-iron)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<ellipse cx="50" cy="30" rx="32" ry="8" fill="url(#ef-hot)" stroke="url(#ef-rim)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M30 30 C34 22 40 26 44 20 C48 26 56 18 58 26 C62 22 68 26 70 30 Z" fill="#ffe08a"/>
+<path d="M14 40 L22 40 M78 40 L86 40" stroke="url(#ef-iron)" stroke-width="5" stroke-linecap="round"/>
+<path d="M30 44 L34 74" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2.4" stroke-linecap="round"/><rect x="24" y="46" width="52" height="20" rx="6" fill="#0d0503" stroke="#ffc94a" stroke-width="1.6"/>
+<text x="50" y="61" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="900" fill="#ffc94a">COLLECT</text></svg>
+</svg>

@@ -7,6 +7,11 @@ export const SlotPosterArt: React.FC<{ slotId: GameId }> = ({ slotId }) => {
     case 'spore-canopy':
     case 'abyssal-vault':
     case 'duskwind-lanterns':
+    case 'reefline-rush':
+    case 'frostvein-ways':
+    case 'brassbell-vault':
+    case 'emberforge-coins':
+    case 'starfall-spire':
       return <GuidePoster slotId={slotId} />;
     case 'iron-megaways':
       return (

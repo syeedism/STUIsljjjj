@@ -8,8 +8,19 @@ import { GUIDE_MATH, GUIDE_META, type GuideSlotId } from './index';
 import SporeBoard from './spore-canopy/Board';
 import AbyssalBoard from './abyssal-vault/Board';
 import DuskwindBoard from './duskwind-lanterns/Board';
+import ReeflineBoard from './reefline-rush/Board';
+import FrostveinBoard from './frostvein-ways/Board';
+import BrassbellBoard from './brassbell-vault/Board';
+import EmberforgeBoard from './emberforge-coins/Board';
+import StarfallBoard from './starfall-spire/Board';
 
-const BOARDS = { 'spore-canopy': SporeBoard, 'abyssal-vault': AbyssalBoard, 'duskwind-lanterns': DuskwindBoard };
+const BOARDS = { 'spore-canopy': SporeBoard, 'abyssal-vault': AbyssalBoard, 'duskwind-lanterns': DuskwindBoard,
+  'reefline-rush': ReeflineBoard,
+  'frostvein-ways': FrostveinBoard,
+  'brassbell-vault': BrassbellBoard,
+  'emberforge-coins': EmberforgeBoard,
+  'starfall-spire': StarfallBoard,
+};
 
 interface Props {
   slotId: GuideSlotId;
