@@ -38,20 +38,20 @@ Command: `node --experimental-strip-types src/slots/_kit/sim.ts frostvein-ways 2
 ```text
 {
   "spins": 20000000,
-  "rtp": 0.9638942869928917,
-  "error": 0.0017757598415563017,
-  "hitRate": 0.4785768,
-  "featureEvery": 350.563530875883,
-  "featureShare": 0.2233767114355634,
+  "rtp": 0.965284186992865,
+  "error": 0.0017780120562800469,
+  "hitRate": 0.4786741,
+  "featureEvery": 350.48980950878854,
+  "featureShare": 0.22305251282603983,
   "best": 5000,
-  "sd": 7.941439434868292
+  "sd": 7.951511645312733
 }
 ```
 
-- **RTP:** 96.39% ± 0.18% (one standard error) over 20,000,000 spins, seed 12345. Four other seeds at 5,000,000 spins each gave 95.87%, 95.85%, 96.19%, 96.37%, so 40,000,000 spins in all average 96.23%.
-- **Hit rate:** 47.86%.
-- **Free spins:** about 1 in 351 spins, worth about 22% of the RTP, averaging roughly 75× the bet.
-- **Volatility:** 3 of 5 (medium), from a standard deviation of 7.9× the bet per spin. Biggest win seen: 5,000× (cap 5,000×).
+- **RTP:** 96.37% ± 0.08% (one standard error) over 100,000,000 spins on 5 seeds. Seed 12345 alone (20,000,000 spins, the RTP test's run) gave 96.53% ± 0.18%; the other seeds gave 96.15%, 96.26%, 96.45%, 96.46%.
+- **Hit rate:** 47.87%.
+- **Free spins:** about 1 in 350 spins, worth about 22% of the RTP, averaging roughly 75× the bet.
+- **Volatility:** 3 of 5 (medium), from a standard deviation of 8.0× the bet per spin. Biggest win seen: 5,000× (cap 5,000×).
 
 ## 5. Graphics
 - One master style sheet: `art.ts` holds `MASTER_DEFS` (rim lights, glows, body gradients) and every symbol drawn in a 100-unit box. The Board, the lobby poster (`src/slots/posterArt.ts`) and the sprite sheets all render from it.

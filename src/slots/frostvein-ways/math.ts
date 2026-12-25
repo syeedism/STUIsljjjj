@@ -51,7 +51,7 @@ export const WILD_MULT_WEIGHTS = [60, 30, 10] as const;
 
 // owl..moon, ice wild (reels 2 to 5), aurora scatter (one per reel)
 export const WEIGHTS = {
-  base: [4, 5, 6, 7, 11, 11, 12, 13, 13, 1.075, 1.15],
+  base: [4, 5, 6, 7, 11, 11, 12, 13, 13, 1.078, 1.15],
   free: [4, 5, 6, 7, 11, 11, 12, 13, 13, 2.0, 0.7],
 } as const;
 type Mode = keyof typeof WEIGHTS;

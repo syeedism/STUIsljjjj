@@ -50,7 +50,7 @@ Command: `node --experimental-strip-types src/slots/_kit/sim.ts emberforge-coins
 }
 ```
 
-- **RTP:** 96.35% ± 0.21% (one standard error) over 20,000,000 spins, seed 12345. Four other seeds at 5,000,000 spins each gave 96.04%, 96.30%, 96.40%, 96.61%, so 40,000,000 spins in all average 96.35%.
+- **RTP:** 96.34% ± 0.09% (one standard error) over 100,000,000 spins on 8 seeds. Seed 12345 alone (20,000,000 spins, the RTP test's run) gave 96.35% ± 0.21%; the other seeds gave 96.04%, 96.30%, 96.40%, 96.61%, 96.52%, 96.35%, 96.16%.
 - **Hit rate:** 24.21%.
 - **Forge Respins:** about 1 in 125 spins, worth about 57% of the RTP, averaging roughly 68× the bet.
 - **Volatility:** 3 of 5 (medium), from a standard deviation of 9.3× the bet per spin. Biggest win seen: 4,000× (cap 4,000×).

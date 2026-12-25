@@ -63,7 +63,7 @@ export const COIN_WEIGHTS = [260, 260, 170, 110, 70, 40, 30, 16, 8, 10, 3, 0.6] 
 export const GRAND = 1000;
 
 /** Chance for each empty cell on each respin */
-export const RESPIN_COIN_CHANCE = 0.0733;
+export const RESPIN_COIN_CHANCE = 0.07346;
 export const RESPIN_BELL_CHANCE = 0.0035;
 
 export interface LineWin {

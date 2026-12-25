@@ -42,17 +42,17 @@ Command: `node --experimental-strip-types src/slots/_kit/sim.ts reefline-rush 20
 ```text
 {
   "spins": 20000000,
-  "rtp": 0.9632699979927775,
-  "error": 0.0016746332337714308,
-  "hitRate": 0.4849897,
-  "featureEvery": 374.27951193951645,
-  "featureShare": 0.2265610383950078,
+  "rtp": 0.9633423259927703,
+  "error": 0.0016726124481025806,
+  "hitRate": 0.48498695,
+  "featureEvery": 374.3355543909561,
+  "featureShare": 0.22653900759016202,
   "best": 3492.4,
-  "sd": 7.489187496186432
+  "sd": 7.480150267939419
 }
 ```
 
-- **RTP:** 96.33% ± 0.17% (one standard error) over 20,000,000 spins, seed 12345. Four other seeds at 5,000,000 spins each gave 96.46%, 96.71%, 97.07%, 96.19%, so 40,000,000 spins in all average 96.47%.
+- **RTP:** 96.42% ± 0.08% (one standard error) over 100,000,000 spins on 5 seeds. Seed 12345 alone (20,000,000 spins, the RTP test's run) gave 96.33% ± 0.17%; the other seeds gave 96.26%, 96.53%, 96.33%, 96.63%.
 - **Hit rate:** 48.50%.
 - **Free spins:** about 1 in 374 spins, worth about 23% of the RTP, averaging roughly 82× the bet.
 - **Volatility:** 3 of 5 (medium), from a standard deviation of 7.5× the bet per spin. Biggest win seen: 3,492× (cap 10,000×).

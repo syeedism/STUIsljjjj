@@ -56,7 +56,7 @@ export const NOVA_WEIGHTS = {
 
 // sun..violet shard, nova, astrolabe
 export const WEIGHTS = {
-  base: [4, 6, 7, 8, 10, 11, 12, 13, 14, 0.643, 1.75],
+  base: [4, 6, 7, 8, 10, 11, 12, 13, 14, 0.6457, 1.75],
   free: [4, 6, 7, 8, 10, 11, 12, 13, 14, 4, 0.7],
 } as const;
 type Mode = keyof typeof WEIGHTS;

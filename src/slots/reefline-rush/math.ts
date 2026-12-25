@@ -50,7 +50,7 @@ export const HEIGHT_WEIGHTS = [0, 0, 14, 22, 24, 20, 12, 8] as const;
 
 // Draw weights for turtle..kelp, pearl wild (reels 2 to 6), chest scatter
 export const WEIGHTS = {
-  base: [4, 5, 6, 7, 11, 11, 12, 12, 13, 0.9625, 2.6],
+  base: [4, 5, 6, 7, 11, 11, 12, 12, 13, 0.963, 2.6],
   free: [4, 5, 6, 7, 11, 11, 12, 12, 13, 1.4, 0.7],
 } as const;
 type Mode = keyof typeof WEIGHTS;

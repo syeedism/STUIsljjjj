@@ -17,7 +17,7 @@ Original HourDrop Studio slot package: a clocktower vault with 20 fixed lines an
 
 ## 2. Rules
 - 20 fixed lines; 3, 4 or 5 of a kind from reel 1 pay as in the table (multiples of the total bet). The Clockwork Wild lands on reels 2 to 4 and stands in for every paying symbol. Coins break a line.
-- **Hold and Win:** 6 or more Brass Coins on a spin lock in place and start 3 respins. Only empty cells spin; each has a 7.33% chance of a coin and a 0.35% chance of a Brass Bell. Any landing resets the respins to 3.
+- **Hold and Win:** 6 or more Brass Coins on a spin lock in place and start 3 respins. Only empty cells spin; each has a 7.35% chance of a coin and a 0.35% chance of a Brass Bell. Any landing resets the respins to 3.
 - **Coins:** 0.5×, 1×, 2×, 3×, 5×, 8×, 10×, 15× or 25× the bet, or a jackpot coin: Mini 20×, Minor 50×, Major 200×.
 - **Brass Bell:** doubles every coin on the board (jackpots included) and fills a cell.
 - **Grand:** filling all 15 cells adds 1,000× the bet. The bonus pays the sum of all coins.
@@ -40,20 +40,20 @@ Command: `node --experimental-strip-types src/slots/_kit/sim.ts brassbell-vault 
 ```text
 {
   "spins": 20000000,
-  "rtp": 0.9634043350057593,
-  "error": 0.0031408140749253923,
-  "hitRate": 0.2134829,
-  "featureEvery": 106.06928445660705,
-  "featureShare": 0.4960765979915778,
+  "rtp": 0.9664085150058249,
+  "error": 0.003165147640519994,
+  "hitRate": 0.2134514,
+  "featureEvery": 106.13401542127244,
+  "featureShare": 0.49757865595492784,
   "best": 3000,
-  "sd": 14.04614755244259
+  "sd": 14.154970566051547
 }
 ```
 
-- **RTP:** 96.34% ± 0.31% (one standard error) over 20,000,000 spins, seed 12345. Four other seeds at 5,000,000 spins each gave 95.79%, 95.49%, 95.57%, 96.06%, so 40,000,000 spins in all average 96.03%.
+- **RTP:** 96.34% ± 0.14% (one standard error) over 100,000,000 spins on 5 seeds. Seed 12345 alone (20,000,000 spins, the RTP test's run) gave 96.64% ± 0.32%; the other seeds gave 96.26%, 96.38%, 96.26%, 96.14%.
 - **Hit rate:** 21.35%.
 - **Hold and Win:** about 1 in 106 spins, worth about 50% of the RTP, averaging roughly 51× the bet.
-- **Volatility:** 4 of 5 (medium-high), from a standard deviation of 14.0× the bet per spin. Biggest win seen: 3,000× (cap 3,000×).
+- **Volatility:** 4 of 5 (medium-high), from a standard deviation of 14.2× the bet per spin. Biggest win seen: 3,000× (cap 3,000×).
 
 ## 5. Graphics
 - One master style sheet: `art.ts` holds `MASTER_DEFS` (rim lights, glows, body gradients) and every symbol drawn in a 100-unit box. The Board, the lobby poster (`src/slots/posterArt.ts`) and the sprite sheets all render from it.

@@ -41,17 +41,17 @@ Command: `node --experimental-strip-types src/slots/_kit/sim.ts starfall-spire 2
 ```text
 {
   "spins": 20000000,
-  "rtp": 0.9632326450010674,
-  "error": 0.00195316175591564,
-  "hitRate": 0.2538955,
-  "featureEvery": 242.36842424168978,
-  "featureShare": 0.34321053871635926,
+  "rtp": 0.9641911750010306,
+  "error": 0.001951916131483082,
+  "hitRate": 0.25389115,
+  "featureEvery": 242.26860320036826,
+  "featureShare": 0.34281936878300995,
   "best": 2119.6,
-  "sd": 8.734804914560447
+  "sd": 8.729234312749178
 }
 ```
 
-- **RTP:** 96.32% ± 0.20% (one standard error) over 20,000,000 spins, seed 12345. Four other seeds at 5,000,000 spins each gave 95.69%, 96.43%, 96.46%, 95.97%, so 40,000,000 spins in all average 96.23%.
+- **RTP:** 96.30% ± 0.09% (one standard error) over 100,000,000 spins on 5 seeds. Seed 12345 alone (20,000,000 spins, the RTP test's run) gave 96.42% ± 0.20%; the other seeds gave 96.23%, 96.13%, 96.32%, 96.40%.
 - **Hit rate:** 25.39%.
 - **Free spins:** about 1 in 242 spins, worth about 34% of the RTP, averaging roughly 80× the bet.
 - **Volatility:** 3 of 5 (medium), from a standard deviation of 8.7× the bet per spin. Biggest win seen: 2,120× (cap 5,000×).
