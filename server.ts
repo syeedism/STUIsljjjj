@@ -9,6 +9,7 @@ import { attachPokerWebSocketServer, getActivePokerTableCount } from './server/p
 import { createCasinoApiRouter } from './server/casinoApi.ts';
 import { createAdminApiRouter } from './server/adminApi.ts';
 import { createPartnerApiRouter } from './server/partnerApi.ts';
+import { createLiveEngineRouter } from './server/liveEngineApi.ts';
 import { getStorageMode } from './server/db/neonStore.ts';
 import { getWalletMode } from './server/auth.ts';
 import { getHostBridgePublicStatus, performHostHandshake } from './server/hostBridge.ts';
@@ -43,6 +44,8 @@ app.use(
 app.use('/api/v1', createCasinoApiRouter());
 app.use('/api/v1/admin', createAdminApiRouter());
 app.use('/api/v1', createPartnerApiRouter());
+// Plays studio slots for HourDrop from HourDrop's own provably fair round HMAC
+app.use('/api/v1', createLiveEngineRouter());
 
 // Render health check endpoint
 app.get('/api/health', (_req, res) => {

@@ -38,6 +38,19 @@ Response returns `{ token, launchUrl, sessionMode: "provider", strictHostOnly: t
 
 ---
 
+## 0b. HourDrop live engine (`/api/v1/live/*`)
+
+hourdrop.online plays every slot package in `src/slots` through this engine, so a new slot shows up for HourDrop-wallet players as soon as the studio is deployed.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/live/games` | `{ games: [{ id, title, maxWin, rtp, gridLabel }] }`, built from `GUIDE_SLOT_IDS` |
+| `POST` | `/api/v1/live/evaluate` | `{ gameId, roundHex, clientSeed, nonce }` → `{ gameId, multiplier, maxWin, round }` |
+
+`roundHex` is HourDrop's `HMAC_SHA256(serverSeed, clientSeed + ":" + nonce + ":0")`. The round is played from `createSeededRng(roundHex, clientSeed, nonce)`, so it can be replayed by anyone once the seed is revealed, and the studio never sees the server seed. HourDrop keeps the wallet, limits and bet records. Set `LIVE_ENGINE_SECRET` here and `STUDIO_ENGINE_SECRET` on HourDrop to the same value to require a signed `X-HourDrop-Signature-V2` on evaluate calls.
+
+---
+
 ## 1. Included Games (`gameId`)
 
 | `gameId` | Title | Engine |
