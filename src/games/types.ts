@@ -9,6 +9,7 @@ export type GameId =
   | PatternSlotId
   | 'spore-canopy'
   | 'abyssal-vault'
+  | 'duskwind-lanterns'
   | 'golden-keno'
   | 'snakes-ladders'
   | 'ludo-arena'

@@ -243,8 +243,10 @@ export const LobbyView: React.FC<LobbyViewProps> = ({
               </>
             )}
             {showKeno && <GameTile id="golden-keno" title="Golden Keno" onClick={() => onSelectSlot('golden-keno')} />}
-            {(filter === 'all' || filter === 'cluster') &&
-              GUIDE_SLOT_IDS.map((id) => (
+            {GUIDE_SLOT_IDS.filter((id) => {
+              const meta = GUIDE_META[id];
+              return filter === 'all' || filter === ('filterGroup' in meta ? meta.filterGroup : 'cluster');
+            }).map((id) => (
                 <GameTile key={id} id={id} title={GUIDE_META[id].title} onClick={() => onSelectSlot(id)} />
               ))}
             {filteredSlots.map((slot) => (

@@ -7,8 +7,9 @@ import { slotAudio } from '../lib/audio';
 import { GUIDE_MATH, GUIDE_META, type GuideSlotId } from './index';
 import SporeBoard from './spore-canopy/Board';
 import AbyssalBoard from './abyssal-vault/Board';
+import DuskwindBoard from './duskwind-lanterns/Board';
 
-const BOARDS = { 'spore-canopy': SporeBoard, 'abyssal-vault': AbyssalBoard };
+const BOARDS = { 'spore-canopy': SporeBoard, 'abyssal-vault': AbyssalBoard, 'duskwind-lanterns': DuskwindBoard };
 
 interface Props {
   slotId: GuideSlotId;
@@ -34,7 +35,8 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 export default function GuideCabinet(props: Props) {
   const { slotId, provider, balance, bet, muted, turbo } = props;
   const meta = GUIDE_META[slotId];
-  const Board = BOARDS[slotId] as typeof SporeBoard;
+  // Boards that play their own sound take the mute setting; the others ignore it
+  const Board = BOARDS[slotId] as typeof DuskwindBoard;
   const [result, setResult] = useState<any>(null);
   const [spinning, setSpinning] = useState(false);
   const [win, setWin] = useState<number | null>(null);
@@ -116,7 +118,7 @@ export default function GuideCabinet(props: Props) {
       </header>
 
       <main className="flex-1 w-full max-w-[900px] mx-auto px-2">
-        <Board result={result} turbo={turbo} onDone={done} />
+        <Board result={result} turbo={turbo} muted={muted} onDone={done} />
       </main>
 
       <footer className="sticky bottom-0 border-t border-white/10 bg-black/70 p-3">
@@ -155,7 +157,7 @@ export default function GuideCabinet(props: Props) {
               <p key={f.title} className="text-sm"><b style={{ color: meta.accent }}>{f.title}.</b> {f.detail}</p>
             ))}
             <table className="w-full text-xs">
-              <thead><tr className="text-slate-400 text-left"><th>Symbol</th><th className="text-right">Pays (× bet, by cluster size)</th></tr></thead>
+              <thead><tr className="text-slate-400 text-left"><th>Symbol</th><th className="text-right">{'payHeader' in meta ? meta.payHeader : 'Pays (× bet, by cluster size)'}</th></tr></thead>
               <tbody>
                 {meta.symbols.filter((s) => s.pays.length).map((s) => (
                   <tr key={s.id}><td style={{ color: s.color }}>{s.label}</td><td className="text-right font-mono">{s.pays.join(' / ')}</td></tr>

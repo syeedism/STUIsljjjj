@@ -1,0 +1,247 @@
+{
+  "slot": "duskwind-lanterns",
+  "version": 1,
+  "themeBible": {
+    "palette": {
+      "night": "#0b0a24",
+      "dusk": "#231a4f",
+      "frame": "#120f33",
+      "cell": "#17123d",
+      "cellAlt": "#1d1748",
+      "amber": "#ffb84d",
+      "ember": "#ff6b4a",
+      "rose": "#ff7aa2",
+      "teal": "#4fd1c5",
+      "violet": "#a78bfa",
+      "mist": "#e0e7ff"
+    },
+    "rimLighting": {
+      "key": "warm amber #ffd89a from the upper left (the lanterns), 2.2 units wide in the 100-unit symbol box",
+      "fill": "cool teal #4fd1c5 at 55% from the lower right (the lake)"
+    },
+    "safeZones": {
+      "symbolArt": "x 10 to 90, y 10 to 90 of the 100-unit symbol box",
+      "badge": "x 64 to 96, y 4 to 26 (lantern multiplier)",
+      "framePadding": "3% of the reel frame width",
+      "hudBand": "44px above the reels for spin info, win text and the drift multiplier"
+    },
+    "music": {
+      "bpm": 104,
+      "key": "D major pentatonic",
+      "progression": "D - Bm - G - A, one chord per bar",
+      "eighthMs": 288.46
+    },
+    "masterStyleSheet": "art.ts MASTER_DEFS: every symbol, the poster and the sprite sheets share these gradients and rim lights"
+  },
+  "timing": {
+    "unit": "eighth note (288.46 ms; half in turbo; 0.6x with reduced motion)",
+    "spinStartsOn": "the next eighth note of the music clock",
+    "firstReelStop": 4,
+    "reelStopGap": 1,
+    "respinFirstStop": 2,
+    "lanternRise": 2,
+    "winHold": {
+      "default": 4,
+      "tier3Plus": 6
+    },
+    "freeSpinsBanner": 10,
+    "loops": "idle bob = 1 bar, win pulse = 1 beat, sky lanterns = 4, 6 or 8 bars; all loops animate transform or opacity only for 60fps"
+  },
+  "musicStates": {
+    "idle": {
+      "pad": 0.8,
+      "bass": 0.6,
+      "drums": 0.35,
+      "pluck": 0.7,
+      "flute": 0.8,
+      "arp": 0
+    },
+    "spin": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 0.9,
+      "pluck": 1,
+      "flute": 0.6,
+      "arp": 0.3
+    },
+    "respin": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 1,
+      "flute": 0.5,
+      "arp": 1
+    },
+    "free": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 1,
+      "flute": 1,
+      "arp": 1
+    }
+  },
+  "ducking": {
+    "bus": "music",
+    "rules": [
+      {
+        "on": "tier1|tier2|tier3",
+        "depth": 0.45,
+        "attackMs": 30,
+        "holdMs": 350,
+        "releaseMs": 600
+      },
+      {
+        "on": "tier4",
+        "depth": 0.25,
+        "attackMs": 40,
+        "holdMs": 1400,
+        "releaseMs": 900
+      },
+      {
+        "on": "fs_trigger",
+        "depth": 0.3,
+        "attackMs": 30,
+        "holdMs": 900,
+        "releaseMs": 700
+      }
+    ],
+    "antiClipping": "music bus -> music switch, plus sfx bus -> compressor (threshold -10 dB, knee 6, ratio 8, attack 3 ms, release 150 ms) -> master gain 0.8; each win voice peaks at 0.07 so a tier4 fanfare stacks cleanly"
+  },
+  "triggers": [
+    {
+      "state": "spin_start",
+      "when": "step.event is spin or fs_spin",
+      "music": "spin (free in free spins)",
+      "sfx": "spin_start",
+      "visual": "every cell shows a moving symbol strip"
+    },
+    {
+      "state": "reel_stop",
+      "when": "each column stops, left to right",
+      "sfx": "reel_stop",
+      "sfxArg": "column index (pitch climbs the scale)",
+      "visual": "column lands with a small bounce"
+    },
+    {
+      "state": "lantern_land",
+      "when": "a column stops with a new Sky Lantern",
+      "sfx": "lantern_land",
+      "visual": "lantern appears on its own layer with an x1 badge and a flickering pool of light that grows brighter with its multiplier, then bobs"
+    },
+    {
+      "state": "chime_land",
+      "when": "a column stops with a Wind Chime",
+      "sfx": "chime_land",
+      "sfxArg": "chimes seen so far (pitch climbs)"
+    },
+    {
+      "state": "win",
+      "when": "step.wins is not empty",
+      "sfx": "win_glow + tier1|tier2|tier3 by step win",
+      "duck": "win",
+      "visual": "winning cells glow with a pulsing halo in their symbol colour and a light sweep, five sparks burst from each, a light trail draws through the best win, the rest dim"
+    },
+    {
+      "state": "lantern_rise",
+      "when": "step.event is rise",
+      "music": "respin (free in free spins)",
+      "sfx": "lantern_rise",
+      "visual": "lanterns glide up one row and gain +1 on their badge, the reel frame glows amber, other cells respin"
+    },
+    {
+      "state": "lantern_float",
+      "when": "step.floated is set",
+      "sfx": "lantern_float",
+      "visual": "top-row lanterns drift up and fade; in free spins the drift multiplier rises"
+    },
+    {
+      "state": "fs_trigger",
+      "when": "step.event is fs_trigger",
+      "music": "free",
+      "sfx": "fs_trigger",
+      "duck": "fs_trigger",
+      "visual": "chimes glow, the reel frame glows rose for the whole round and the free spins banner shows"
+    },
+    {
+      "state": "fs_end",
+      "when": "after the last step of a spin with free spins",
+      "sfx": "fs_end",
+      "visual": "Free Spins Complete banner with the total"
+    },
+    {
+      "state": "big_win",
+      "when": "totalMultiple is 10x or more",
+      "sfx": "tier3 (10x+) or tier4 (50x+)",
+      "duck": "win or tier4",
+      "visual": "count-up overlay with turning light rays: Big Win or Lantern Festival"
+    },
+    {
+      "state": "idle",
+      "when": "after onDone",
+      "music": "idle"
+    }
+  ],
+  "winTiers": [
+    {
+      "id": "tier1",
+      "label": "Win",
+      "minMultiple": 0.0001,
+      "notes": 3,
+      "startsOnScaleStep": 5
+    },
+    {
+      "id": "tier2",
+      "label": "Nice Win",
+      "minMultiple": 2,
+      "notes": 5,
+      "startsOnScaleStep": 7
+    },
+    {
+      "id": "tier3",
+      "label": "Big Win",
+      "minMultiple": 10,
+      "notes": 7,
+      "startsOnScaleStep": 9,
+      "plusChord": true
+    },
+    {
+      "id": "tier4",
+      "label": "Lantern Festival",
+      "minMultiple": 50,
+      "notes": 10,
+      "startsOnScaleStep": 11,
+      "plusChord": true
+    }
+  ],
+  "sprites": {
+    "sheet": "sprites/symbols.png",
+    "sheet2x": "sprites/symbols@2x.png",
+    "vector": "sprites/symbols.svg",
+    "atlas": "sprites/symbols.json",
+    "cell": 96,
+    "background": "transparent (alpha cut-outs)"
+  },
+  "music": {
+    "stems": {
+      "pad": "strings: each chord tone as two detuned saws through a 900 Hz lowpass, one chord per bar",
+      "bass": "warm sine bass with a triangle octave, roots on beats 1 and 3, a passing fifth every other bar",
+      "drums": "soft kick on 1 and 3, brushed snare on 2 and 4, shaker on every eighth",
+      "pluck": "koto-style plucked string answering figure every bar",
+      "flute": "bamboo flute lead with vibrato, two 4-bar phrases alternating",
+      "arp": "glass bell arpeggio on eighths"
+    },
+    "playerSwitch": "Music on/off button in the board's top bar. Off silences the score (musicSwitch gain 0) and skips its notes; sound effects keep playing and the clock keeps time. The choice lasts for the session.",
+    "allSoundMute": "the studio's mute button silences everything (master gain 0)"
+  },
+  "glow": {
+    "winHalo": "radial glow in the symbol's colour, pulsing once per beat",
+    "winSweep": "white light sweep across each winning cell, 3 eighths",
+    "winSparks": "5 sparks per winning cell, up to 20 cells, 4 eighths",
+    "winTrail": "glowing line through the best win, drawn over 3 eighths",
+    "lanternLight": "flickering light pool around every lantern, brighter at higher multipliers, 2-beat loop",
+    "frameGlow": "amber during respins, rose during free spins, pulsing once per beat",
+    "bigWinRays": "slow turning light rays behind the big win count",
+    "reducedMotion": "all glow loops hold still; sparks and sweeps are off"
+  }
+}

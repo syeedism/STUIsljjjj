@@ -27,6 +27,7 @@ export const SUPPORTED_GAME_IDS = [
   'neon-drum',
   'spore-canopy',
   'abyssal-vault',
+  'duskwind-lanterns',
   'golden-keno',
   'snakes-ladders',
   'ludo-arena',
