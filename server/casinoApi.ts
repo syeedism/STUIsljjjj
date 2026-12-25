@@ -68,6 +68,7 @@ const PROVIDER_GAME_CATALOG = [
   { id: 'neon-drum', title: 'Neon Drum', category: 'slots', engine: 'drum', grid: '3x3 + x100 Drum', maxWin: '10000x' },
   { id: 'spore-canopy', title: 'Spore Canopy', category: 'slots', engine: 'cluster', grid: '5x5 Clusters', maxWin: '5000x' },
   { id: 'abyssal-vault', title: 'Abyssal Vault', category: 'slots', engine: 'cluster', grid: '6x5 Clusters', maxWin: '5000x' },
+  { id: 'duskwind-lanterns', title: 'Duskwind Lanterns', category: 'slots', engine: 'ways', grid: '5x4 1024 Ways', maxWin: '5000x' },
   { id: 'golden-keno', title: 'Golden Keno', category: 'keno', engine: 'keno', grid: '20/30/40/50/60/70 Tiles', maxWin: '25000x' },
   { id: 'snakes-ladders', title: 'Snakes & Ladders', category: 'board', engine: 'provably-fair', grid: '10x10 Board', maxWin: '50x' },
   { id: 'ludo-arena', title: 'Ludo Arena', category: 'multiplayer', engine: 'multiplayer', grid: '15x15 Live Rooms', maxWin: '4x Pot' },

@@ -25,6 +25,7 @@ const GAME_OPTIONS = [
   { id: 'neon-drum', label: 'Neon Drum (3×3)' },
   { id: 'spore-canopy', label: 'Spore Canopy' },
   { id: 'abyssal-vault', label: 'Abyssal Vault' },
+  { id: 'duskwind-lanterns', label: 'Duskwind Lanterns' },
   { id: 'golden-keno', label: 'Golden Keno' },
   { id: 'snakes-ladders', label: 'Snakes & Ladders' },
   { id: 'ludo-arena', label: 'Ludo Arena' },

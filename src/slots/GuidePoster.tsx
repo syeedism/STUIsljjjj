@@ -1,4 +1,5 @@
 import { GUIDE_META, type GuideSlotId } from './index';
+import { LANTERN_PLAIN, MASTER_DEFS } from './duskwind-lanterns/art';
 
 /** Lobby tile art, in the same 360x220 frame as the other posters */
 export default function GuidePoster({ slotId }: { slotId: GuideSlotId }) {
@@ -7,7 +8,17 @@ export default function GuidePoster({ slotId }: { slotId: GuideSlotId }) {
     <svg viewBox="0 0 360 220" className="w-full h-full" aria-hidden="true">
       <rect width="360" height="220" fill={m.theme.bgSecondary} />
       <circle cx="180" cy="100" r="92" fill={m.accentSecondary} opacity="0.22" />
-      {slotId === 'spore-canopy' ? (
+      {slotId === 'duskwind-lanterns' ? (
+        <g>
+          <defs dangerouslySetInnerHTML={{ __html: MASTER_DEFS }} />
+          <rect y="150" width="360" height="70" fill={m.theme.bgPrimary} opacity="0.85" />
+          <path d="M0 152 L70 118 L130 140 L200 104 L270 136 L360 112 L360 156 L0 156 Z" fill="#1a1238" />
+          {[[44, 40, 52], [250, 20, 60], [150, 6, 96], [300, 84, 40], [96, 96, 36]].map(([x, y, size]) => (
+            <svg key={x} x={x} y={y} width={size} height={size} viewBox="0 0 100 100" dangerouslySetInnerHTML={{ __html: LANTERN_PLAIN }} />
+          ))}
+          {[60, 170, 270].map((x) => <rect key={x} x={x} y={176 + (x % 3) * 8} width="34" height="3" rx="1.5" fill={m.accent} opacity="0.4" />)}
+        </g>
+      ) : slotId === 'spore-canopy' ? (
         <g>
           <path d="M112 104c4-70 132-70 136 0z" fill={m.accentSecondary} />
           <path d="M158 104h44l10 66h-64z" fill={m.accent} />

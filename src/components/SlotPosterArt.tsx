@@ -6,6 +6,7 @@ export const SlotPosterArt: React.FC<{ slotId: GameId }> = ({ slotId }) => {
   switch (slotId) {
     case 'spore-canopy':
     case 'abyssal-vault':
+    case 'duskwind-lanterns':
       return <GuidePoster slotId={slotId} />;
     case 'iron-megaways':
       return (
