@@ -1,0 +1,263 @@
+{
+  "slot": "emberforge-coins",
+  "version": 1,
+  "rtp": "96.36%",
+  "themeBible": {
+    "palette": {
+      "soot": "#120806",
+      "forge": "#2a0f08",
+      "frame": "#1c0b06",
+      "cell": "#24100a",
+      "cellAlt": "#2c140c",
+      "molten": "#ff8a1f",
+      "ember": "#ff4d3d",
+      "gold": "#ffc94a",
+      "ash": "#f3e6dc",
+      "steel": "#9fb3c8",
+      "ink": "#0d0503"
+    },
+    "rimLighting": {
+      "key": "molten forge light #ffb36b from the lower left, 2.2 units wide in the 100-unit symbol box",
+      "fill": "cool steel #9fb3c8 at 55.00000000000001% from the upper right"
+    },
+    "safeZones": {
+      "symbolArt": "x 10 to 90, y 10 to 90 of the 100-unit symbol box (WILD label at y 80 to 95)",
+      "coinValue": "x 22 to 78, y 38 to 64: the coin value; anvils and crucibles show it on a dark plate",
+      "framePadding": "3% of the reel frame width",
+      "hudBand": "44px above the reels for respin lamps, open rows and messages",
+      "lockedRows": "rows above the open board show an iron grate until an anvil opens them"
+    },
+    "music": {
+      "bpm": 108,
+      "key": "D harmonic minor",
+      "progression": "Dm - Bb - Gm - A, one chord per bar",
+      "eighthMs": 277.78
+    },
+    "masterStyleSheet": "art.ts MASTER_DEFS: every symbol, the lobby poster and the sprite sheets share these gradients and rim lights"
+  },
+  "timing": {
+    "unit": "eighth note (277.78 ms; half in turbo; 0.6x with reduced motion)",
+    "spinStartsOn": "the next eighth note of the music clock",
+    "firstReelStop": 4,
+    "reelStopGap": 1,
+    "winHold": {
+      "default": 4,
+      "tier3Plus": 6
+    },
+    "respin": "3 eighths of spinning, 2 to land, 3 per opened row, 4 per crucible collect",
+    "bonusBanner": 8,
+    "coinCount": "1 eighth per token (half when more than 12)",
+    "loops": "win pulse = 1 beat, forge glow = 2 beats, embers = 2 to 4 bars; all loops animate transform or opacity only for 60fps"
+  },
+  "musicStates": {
+    "idle": {
+      "pad": 0.8,
+      "bass": 0.6,
+      "drums": 0.5,
+      "pluck": 0.7,
+      "lead": 0.7,
+      "arp": 0
+    },
+    "spin": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 0.9,
+      "pluck": 1,
+      "lead": 0.5,
+      "arp": 0.3
+    },
+    "feature": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 0.8,
+      "lead": 0.4,
+      "arp": 1
+    },
+    "bonus": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 1,
+      "lead": 1,
+      "arp": 1
+    }
+  },
+  "music": {
+    "engine": "src/slots/_kit/score.ts, composed in code with Web Audio, no audio files",
+    "stems": {
+      "pad": "choir",
+      "bass": "pulse",
+      "drums": "taiko",
+      "pluck": "dulcimer",
+      "lead": "horn",
+      "arp": "bell"
+    },
+    "playerSwitch": "Music on/off button in the board top bar. Off silences the score only; sound effects keep playing and the clock keeps time. One switch for every slot on this engine, kept for the session, never stored."
+  },
+  "ducking": {
+    "bus": "music",
+    "rules": [
+      {
+        "on": "tier1|tier2|tier3",
+        "depth": 0.45,
+        "attackMs": 30,
+        "holdMs": 350,
+        "releaseMs": 600
+      },
+      {
+        "on": "tier4",
+        "depth": 0.25,
+        "attackMs": 40,
+        "holdMs": 1400,
+        "releaseMs": 900
+      },
+      {
+        "on": "bonus_trigger",
+        "depth": 0.3,
+        "attackMs": 30,
+        "holdMs": 1000,
+        "releaseMs": 700
+      }
+    ],
+    "antiClipping": "music bus -> music switch, plus sfx bus -> compressor (threshold -10 dB, knee 6, ratio 8, attack 3 ms, release 150 ms) -> master gain 0.8; each win voice peaks at 0.07"
+  },
+  "winTiers": [
+    {
+      "id": "tier1",
+      "label": "Win",
+      "min": 0.0001
+    },
+    {
+      "id": "tier2",
+      "label": "Nice Win",
+      "min": 3
+    },
+    {
+      "id": "tier3",
+      "label": "Big Win",
+      "min": 20
+    },
+    {
+      "id": "tier4",
+      "label": "Forge Fire",
+      "min": 100
+    }
+  ],
+  "triggers": [
+    {
+      "state": "spin_start",
+      "when": "step.event is spin",
+      "music": "spin",
+      "sfx": [
+        "spin_start"
+      ],
+      "visual": "every cell shows a moving symbol strip"
+    },
+    {
+      "state": "reel_stop",
+      "when": "each reel stops, left to right",
+      "sfx": [
+        "reel_stop"
+      ],
+      "visual": "reel lands with a small bounce"
+    },
+    {
+      "state": "coin_land",
+      "when": "a reel or respin lands a Molten Coin",
+      "sfx": [
+        "coin_land"
+      ],
+      "visual": "coin drops in glowing with its value"
+    },
+    {
+      "state": "way_win",
+      "when": "the base spin has ways wins",
+      "music": "ducked to 45%",
+      "sfx": [
+        "way_win",
+        "tier1",
+        "tier2",
+        "tier3"
+      ],
+      "visual": "halo pulsing on the beat, light sweep, five sparks per cell, other cells dim"
+    },
+    {
+      "state": "bonus_trigger",
+      "when": "step.event is bonus_trigger (6 or more coins)",
+      "music": "bonus; ducked to 30%",
+      "sfx": [
+        "bonus_trigger"
+      ],
+      "visual": "coins glow, banner, the board switches to the 6-row frame with 3 rows behind an iron grate, ember frame glow"
+    },
+    {
+      "state": "respin",
+      "when": "step.event is respin",
+      "sfx": [
+        "respin_tick",
+        "respin_reset"
+      ],
+      "visual": "only empty open cells spin; diamond lamps show the respins left"
+    },
+    {
+      "state": "anvil_land",
+      "when": "a respin lands an Anvil",
+      "sfx": [
+        "anvil_land",
+        "row_open"
+      ],
+      "visual": "the grate over the next row glows and opens"
+    },
+    {
+      "state": "crucible",
+      "when": "a respin lands a Crucible (step.collected)",
+      "sfx": [
+        "crucible_land",
+        "crucible_collect"
+      ],
+      "visual": "the crucible rings red, then shows its new value"
+    },
+    {
+      "state": "coin_count",
+      "when": "step.event is bonus_end",
+      "sfx": [
+        "coin_count"
+      ],
+      "visual": "tokens light up one by one while the bonus counts up"
+    },
+    {
+      "state": "full_forge",
+      "when": "bonus_end with fullForge (all 30 cells)",
+      "music": "ducked to 25%",
+      "sfx": [
+        "full_forge"
+      ],
+      "visual": "banner: the bonus is doubled"
+    },
+    {
+      "state": "bonus_end",
+      "when": "after the count",
+      "sfx": [
+        "bonus_end"
+      ],
+      "visual": "banner with the bonus total"
+    },
+    {
+      "state": "big_win",
+      "when": "total is 20x or more",
+      "music": "ducked to 25% for tier4",
+      "sfx": [
+        "tier3",
+        "tier4"
+      ],
+      "visual": "turning light rays and a count-up"
+    },
+    {
+      "state": "idle",
+      "when": "the result has finished",
+      "music": "idle",
+      "visual": "embers rise and the forge mouth flickers"
+    }
+  ]
+}

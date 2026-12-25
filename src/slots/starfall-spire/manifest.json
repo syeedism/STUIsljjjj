@@ -1,0 +1,253 @@
+{
+  "slot": "starfall-spire",
+  "version": 1,
+  "rtp": "96.36%",
+  "themeBible": {
+    "palette": {
+      "void": "#070818",
+      "nebula": "#1b1446",
+      "frame": "#0d0b2a",
+      "cell": "#14113a",
+      "cellAlt": "#1a1648",
+      "starlight": "#ffd56b",
+      "nova": "#ff5fd2",
+      "cyan": "#66e7ff",
+      "white": "#f4f1ff",
+      "ink": "#05040f"
+    },
+    "rimLighting": {
+      "key": "white-gold starlight #fff4cc from the upper left, 2.2 units wide in the 100-unit symbol box",
+      "fill": "magenta nebula #ff5fd2 at 50% from the lower right"
+    },
+    "safeZones": {
+      "symbolArt": "x 10 to 90, y 10 to 90 of the 100-unit symbol box (BONUS label at y 80 to 95)",
+      "novaValue": "x 24 to 76, y 38 to 64: the nova multiplier",
+      "framePadding": "3% of the reel frame width",
+      "hudBand": "44px above the reels for free spins and the total multiplier"
+    },
+    "music": {
+      "bpm": 124,
+      "key": "A natural minor",
+      "progression": "Am - F - C - G, one chord per bar",
+      "eighthMs": 241.94
+    },
+    "masterStyleSheet": "art.ts MASTER_DEFS: every symbol, the lobby poster and the sprite sheets share these gradients and rim lights"
+  },
+  "timing": {
+    "unit": "eighth note (241.94 ms; half in turbo; 0.6x with reduced motion)",
+    "spinStartsOn": "the next eighth note of the music clock",
+    "firstReelStop": 4,
+    "reelStopGap": 1,
+    "winHold": {
+      "default": 3,
+      "tier3Plus": 5
+    },
+    "burst": 2,
+    "tumbleDrop": 2,
+    "novaCharge": 4,
+    "novaApply": 5,
+    "freeSpinsBanner": 10,
+    "loops": "win pulse = 1 beat, nebula = 2 beats, shooting stars = 4 to 8 bars; all loops animate transform or opacity only for 60fps"
+  },
+  "musicStates": {
+    "idle": {
+      "pad": 0.8,
+      "bass": 0.6,
+      "drums": 0.3,
+      "pluck": 0.8,
+      "lead": 0.7,
+      "arp": 0.3
+    },
+    "spin": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 0.9,
+      "pluck": 1,
+      "lead": 0.5,
+      "arp": 0.7
+    },
+    "feature": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 0.8,
+      "lead": 0.4,
+      "arp": 1
+    },
+    "bonus": {
+      "pad": 1,
+      "bass": 1,
+      "drums": 1,
+      "pluck": 1,
+      "lead": 1,
+      "arp": 1
+    }
+  },
+  "music": {
+    "engine": "src/slots/_kit/score.ts, composed in code with Web Audio, no audio files",
+    "stems": {
+      "pad": "synth",
+      "bass": "pulse",
+      "drums": "electro",
+      "pluck": "harp",
+      "lead": "synth",
+      "arp": "synth"
+    },
+    "playerSwitch": "Music on/off button in the board top bar. Off silences the score only; sound effects keep playing and the clock keeps time. One switch for every slot on this engine, kept for the session, never stored."
+  },
+  "ducking": {
+    "bus": "music",
+    "rules": [
+      {
+        "on": "tier1|tier2|tier3",
+        "depth": 0.45,
+        "attackMs": 30,
+        "holdMs": 350,
+        "releaseMs": 600
+      },
+      {
+        "on": "tier4",
+        "depth": 0.25,
+        "attackMs": 40,
+        "holdMs": 1400,
+        "releaseMs": 900
+      },
+      {
+        "on": "fs_trigger",
+        "depth": 0.3,
+        "attackMs": 30,
+        "holdMs": 900,
+        "releaseMs": 700
+      }
+    ],
+    "antiClipping": "music bus -> music switch, plus sfx bus -> compressor (threshold -10 dB, knee 6, ratio 8, attack 3 ms, release 150 ms) -> master gain 0.8; each win voice peaks at 0.07"
+  },
+  "winTiers": [
+    {
+      "id": "tier1",
+      "label": "Win",
+      "min": 0.0001
+    },
+    {
+      "id": "tier2",
+      "label": "Nice Win",
+      "min": 3
+    },
+    {
+      "id": "tier3",
+      "label": "Big Win",
+      "min": 20
+    },
+    {
+      "id": "tier4",
+      "label": "Supernova",
+      "min": 100
+    }
+  ],
+  "triggers": [
+    {
+      "state": "spin_start",
+      "when": "step.event is spin or fs_spin",
+      "music": "spin (bonus in free spins)",
+      "sfx": [
+        "spin_start"
+      ],
+      "visual": "every reel shows a moving symbol strip"
+    },
+    {
+      "state": "reel_stop",
+      "when": "each reel stops, left to right",
+      "sfx": [
+        "reel_stop"
+      ],
+      "visual": "reel lands with a small bounce"
+    },
+    {
+      "state": "nova_land",
+      "when": "a nova star lands (its value passed as arg; higher rings higher)",
+      "sfx": [
+        "nova_land"
+      ],
+      "visual": "nova glows pink with its multiplier"
+    },
+    {
+      "state": "astrolabe_land",
+      "when": "a reel stops with an Astrolabe (count passed as arg)",
+      "sfx": [
+        "astrolabe_land"
+      ],
+      "visual": "astrolabe needle glints"
+    },
+    {
+      "state": "win",
+      "when": "a step has wins",
+      "music": "ducked to 45%",
+      "sfx": [
+        "win_glow",
+        "tier1",
+        "tier2",
+        "tier3"
+      ],
+      "visual": "halo pulsing on the beat, light sweep, five sparks per cell, other cells dim"
+    },
+    {
+      "state": "burst",
+      "when": "step.burst lists the winning cells",
+      "sfx": [
+        "burst"
+      ],
+      "visual": "crystals pop with a ripple ring"
+    },
+    {
+      "state": "tumble",
+      "when": "step.event is tumble",
+      "music": "feature (bonus in free spins)",
+      "sfx": [
+        "tumble_drop"
+      ],
+      "visual": "symbols in the hit reels drop in from above; the frame glows cyan"
+    },
+    {
+      "state": "nova",
+      "when": "step.event is nova",
+      "sfx": [
+        "nova_charge",
+        "nova_apply"
+      ],
+      "visual": "every nova pulses, a badge shows their sum, then the win times the multiplier"
+    },
+    {
+      "state": "fs_trigger",
+      "when": "step.event is fs_trigger",
+      "music": "bonus; ducked to 30%",
+      "sfx": [
+        "fs_trigger"
+      ],
+      "visual": "astrolabes glow, banner with the spins won, pink frame glow and the total multiplier in the HUD"
+    },
+    {
+      "state": "fs_end",
+      "when": "after the last free spin",
+      "sfx": [
+        "fs_end"
+      ],
+      "visual": "banner with the total"
+    },
+    {
+      "state": "big_win",
+      "when": "total is 20x or more",
+      "music": "ducked to 25% for tier4",
+      "sfx": [
+        "tier3",
+        "tier4"
+      ],
+      "visual": "turning light rays and a count-up"
+    },
+    {
+      "state": "idle",
+      "when": "the result has finished",
+      "music": "idle",
+      "visual": "shooting stars cross and the nebula breathes"
+    }
+  ]
+}

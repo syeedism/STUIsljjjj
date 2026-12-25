@@ -50,6 +50,11 @@ Response returns `{ token, launchUrl, sessionMode: "provider", strictHostOnly: t
 | `spore-canopy` | Spore Canopy | 5×5 cascading clusters + spreading wilds |
 | `abyssal-vault` | Abyssal Vault | 6×5 clusters + sticky wilds + multiplier wheel |
 | `duskwind-lanterns` | Duskwind Lanterns | 5×4 1024 ways + rising multiplier wilds + drift free spins |
+| `reefline-rush` | Reefline Rush | 6 shifting reels, up to 117,649 ways + tumbles + rising multiplier free spins |
+| `frostvein-ways` | Frostvein Ways | 6 shifting reels, up to 117,649 ways + multiplying ice wilds + growing reels |
+| `brassbell-vault` | Brassbell Vault | 5×3 20 lines + Hold and Win with Mini/Minor/Major/Grand + doubling bell |
+| `emberforge-coins` | Emberforge Coins | 5×3 243 ways + Forge Respins that grow to 5×6 + collecting crucibles |
+| `starfall-spire` | Starfall Spire | 6×5 pays anywhere + tumbles + nova multipliers that grow in free spins |
 | `golden-keno` | Golden Keno | 20/30/40/50/60/70 tiles + Golden Bonus Ball |
 | `snakes-ladders` | Snakes & Ladders | 10×10 board, Classic/Viper/Inferno, Shields & Cash Out |
 | `ludo-arena` | Ludo Arena | 15×15 board with real-time WebSocket multiplayer (`/ws/ludo`) |
