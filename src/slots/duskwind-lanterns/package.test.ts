@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SYMBOL_ART, SYMBOL_KEY_COLOR } from './art.ts';
-import { CUES, DUCKING, HEADROOM, STEM_MIX } from './audio.ts';
+import { CUES, DUCKING, FLUTE_PHRASES, HEADROOM, PLUCK_FIGURE, STEM_MIX, STEMS } from './audio.ts';
 import { PALETTE, WIN_TIERS, contrast, winTier } from './theme.ts';
 import { SYM_IDS, PAYS } from './math.ts';
 import { meta } from './meta.ts';
@@ -54,6 +54,23 @@ test('manifest cues, tiers and mix match the audio engine', () => {
   assert.equal(manifest.themeBible.music.bpm, 104);
 });
 
+test('background score stays in key and in time', () => {
+  assert.equal(STEMS.length, 6);
+  for (const state of Object.values(STEM_MIX)) assert.deepEqual(Object.keys(state).sort(), [...STEMS].sort());
+  for (const phrase of FLUTE_PHRASES) {
+    // Every phrase fits its 4 bars of 8 eighths, with no overlapping notes
+    let end = 0;
+    for (const [step, at, len] of phrase) {
+      assert.ok(Number.isInteger(step) && step >= 0, 'notes are pentatonic ladder steps');
+      assert.ok(at >= end, 'notes do not overlap');
+      end = at + len;
+    }
+    assert.ok(end <= 32);
+  }
+  for (const [tone, at] of PLUCK_FIGURE) assert.ok(tone >= 0 && tone <= 3 && at >= 0 && at < 8);
+  assert.ok(manifest.music.playerSwitch.includes('Music on/off'));
+});
+
 test('win tiers climb with the win', () => {
   assert.equal(winTier(0), null);
   assert.equal(winTier(0.5), 'tier1');
@@ -63,7 +80,7 @@ test('win tiers climb with the win', () => {
 });
 
 test('gain staging leaves headroom before the compressor', () => {
-  const music = HEADROOM.pad + HEADROOM.bass + HEADROOM.pulse + HEADROOM.arp;
+  const music = HEADROOM.pad + HEADROOM.bass + HEADROOM.drums + HEADROOM.pluck + HEADROOM.flute + HEADROOM.arp;
   const loudestSfx = HEADROOM.winVoice * HEADROOM.maxWinVoices + HEADROOM.reelStop;
   // Music is ducked to 0.25 under the tier4 fanfare
   assert.ok(music * DUCKING.bigwin.depth + loudestSfx < 1, 'tier4 moment stays under full scale');

@@ -76,12 +76,19 @@ ok 6 - RTP and max win
 - Every looping animation moves only `transform` or `opacity` and lasts a whole number of beats or bars, so it holds 60fps and stays on the music grid.
 
 ## 6. Audio (`audio.ts`, composed in code)
-- **Stems:** pad, bass, pulse and arpeggio on one 104 BPM clock. The mix follows the game: idle (pad and soft bass), spin (adds pulse), respin (adds arpeggio), free spins (everything).
-- **Reel-stop foley:** a wooden thump and click on each column, pitched up the scale from reel 1 to reel 5. Spins start on the next eighth note, and reels stop one eighth note apart.
-- **Ascending win tiers:** tier1 (any win, 3 notes), tier2 (2x+, 5 notes), tier3 (10x+, 7 notes and a chord), tier4 (50x+, 10 notes and a chord). Each tier starts higher on the scale.
-- **No clipping:** music and effects run through separate buses into one compressor and a 0.8 master. Every voice has a fixed peak (see `HEADROOM`), and the test checks the loudest moment stays under full scale before the compressor.
-- **Ducking:** the music bus drops to 45% under wins, 30% under the free spins trigger and 25% under a tier4 fanfare, then recovers.
-- The Board takes a `muted` prop; GuideCabinet passes the studio's mute setting.
+- **Background score:** six instrumental stems on one 104 BPM clock in D major pentatonic: strings (detuned saws through a soft lowpass), warm bass, soft drums (kick, brushed snare, shaker), a koto-style pluck figure, a bamboo flute lead with vibrato (two 4-bar phrases that alternate) and a glass bell arpeggio. The mix follows the game: idle (strings, bass, pluck, flute, light drums), spin (full drums, a touch of bells), respin (bells up, flute down), free spins (everything).
+- **Music on/off:** a "Music on / Music off" button in the board's top bar. Off silences the score and skips its notes; sound effects keep playing and the clock keeps time so spins stay on the beat. The choice lasts for the session. The studio's own mute button still silences everything.
+- **Sound effects:** layered wooden reel stops (low thud, hollow knock pitched up the scale from reel 1 to 5, felt click), a paper-and-wind rustle on spin start, a warm glass bell when a lantern lands, a rising breath when lanterns climb, sparkles when they float away, two-bell wind chimes, a soft swell under every win glow, and a temple gong with a run of chimes for free spins.
+- **Ascending win tiers:** marimba-style mallet runs. tier1 (any win, 3 notes), tier2 (2x+, 5 notes and sparkles), tier3 (10x+, 7 notes, sparkles and a string chord), tier4 (50x+, 10 notes, sparkles and a string chord). Each tier starts higher on the scale.
+- **No clipping:** music runs through a music bus and the player's music switch, effects through their own bus, both into one compressor and a 0.8 master. Every voice has a fixed peak (see `HEADROOM`), and the test checks the loudest moment stays under full scale before the compressor.
+- **Ducking:** the music drops to 45% under wins, 30% under the free spins trigger and 25% under a tier4 fanfare, then recovers.
+
+## 6b. Glow effects (`Board.tsx`)
+- **Wins:** each winning cell gets a halo in its symbol's colour that pulses once per beat, a white light sweep, and five sparks; a glowing trail draws through the best win, one cell per reel.
+- **Lanterns:** every lantern casts a flickering pool of warm light over its neighbours, brighter as its multiplier grows.
+- **Reels:** the frame glows amber during respins and rose for the whole free spins round.
+- **Big wins:** slow turning light rays behind the count-up.
+- All glow loops animate only `transform` or `opacity`. With reduced motion they hold still, and sparks and sweeps are off.
 
 ## 7. Handoff
 - `manifest.json`: theme bible, timing, music states, ducking rules and every state trigger (spin start, reel stop, lantern land, rise, float, chime, win tiers, free spins, big win, idle) with its sound and visual.

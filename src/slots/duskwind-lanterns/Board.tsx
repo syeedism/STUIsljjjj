@@ -53,15 +53,30 @@ const CSS = `
 @keyframes dl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
 @keyframes dl-drift { from { transform: translate3d(0, 0, 0); opacity: 0; } 15% { opacity: .9; } to { transform: translate3d(30px, -260px, 0); opacity: 0; } }
 @keyframes dl-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes dl-halo { 0%, 100% { opacity: .55; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes dl-shine { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(130%) skewX(-18deg); } }
+@keyframes dl-spark { from { transform: translate(-50%, -50%) scale(1); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); opacity: 0; } }
+@keyframes dl-flicker { 0%, 100% { opacity: .75; transform: scale(1); } 30% { opacity: .95; transform: scale(1.05); } 60% { opacity: .68; transform: scale(.97); } }
+@keyframes dl-rays { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes dl-frame { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes dl-trail { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .dl-cell { position: relative; border-radius: 12%; overflow: hidden; transition: opacity 160ms linear; }
 .dl-strip { position: absolute; left: 0; right: 0; top: 0; height: 300%; animation: dl-strip var(--dl-spin) linear infinite; will-change: transform; }
 .dl-strip > div { height: 33.333%; padding: 8%; opacity: .75; }
 .dl-landed { animation: dl-land var(--dl-land) ease-out both; }
 .dl-win { animation: dl-pulse var(--dl-pulse) ease-in-out infinite; }
 .dl-bob { animation: dl-bob var(--dl-bob) ease-in-out infinite; }
+.dl-halo { position: absolute; inset: 0; border-radius: 12%; animation: dl-halo var(--dl-pulse) ease-in-out infinite; will-change: transform, opacity; }
+.dl-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, transparent, #ffffff55, transparent); animation: dl-shine var(--dl-shine) ease-out both; will-change: transform; }
+.dl-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; animation: dl-spark var(--dl-spark) ease-out both; will-change: transform, opacity; }
+.dl-light { position: absolute; inset: -55%; border-radius: 50%; pointer-events: none; animation: dl-flicker var(--dl-flicker) ease-in-out infinite; will-change: transform, opacity; }
+.dl-rays { position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1; border-radius: 50%; animation: dl-rays 9s linear infinite; will-change: transform; pointer-events: none; }
+.dl-frameglow { position: absolute; inset: -2px; border-radius: 18px; pointer-events: none; animation: dl-frame var(--dl-pulse) ease-in-out infinite; will-change: opacity; }
+.dl-trail { animation: dl-trail var(--dl-shine) ease-out both; }
 .dl-sky-lantern { position: absolute; width: 10px; height: 13px; border-radius: 40% 40% 30% 30%; background: radial-gradient(circle at 50% 70%, #fff4d6, ${PALETTE.amber} 55%, #e0702a); box-shadow: 0 0 10px ${PALETTE.amber}; animation: dl-drift linear infinite; will-change: transform, opacity; }
 @media (prefers-reduced-motion: reduce) {
-  .dl-strip, .dl-landed, .dl-win, .dl-bob, .dl-sky-lantern { animation: none !important; }
+  .dl-strip, .dl-landed, .dl-win, .dl-bob, .dl-sky-lantern, .dl-halo, .dl-shine, .dl-light, .dl-rays, .dl-frameglow, .dl-trail { animation: none !important; }
+  .dl-spark, .dl-shine { display: none; }
 }
 `;
 
@@ -127,6 +142,10 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
   const [banner, setBanner] = useState<{ title: string; sub: string } | null>(null);
   const [bigWin, setBigWin] = useState<{ label: string; value: number } | null>(null);
   const [reduced, setReduced] = useState(false);
+  const [mode, setMode] = useState<'idle' | 'respin' | 'free'>('idle');
+  const [winPath, setWinPath] = useState<{ points: string; color: string; id: number } | null>(null);
+  const [musicOn, setMusicOn] = useState(duskwindAudio.musicOn);
+  useEffect(() => duskwindAudio.onMusicChange(setMusicOn), []);
 
   const turboRef = useRef(turbo);
   turboRef.current = turbo;
@@ -182,11 +201,24 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
       for (const w of step.wins) for (const [c, r] of w.cells) cells.add(cellKey(c, r));
       setWinCells(cells);
       const best = [...step.wins].sort((a, b) => b.multiple - a.multiple)[0];
+      // A glowing trail through the best win, one cell per reel, keeping close to the last row it used
+      const pts: string[] = [];
+      let lastRow = -1;
+      for (let c = 0; c < best.length; c++) {
+        const rows = best.cells.filter(([cc]) => cc === c).map(([, r]) => r);
+        if (!rows.length) continue;
+        const r = lastRow < 0 ? rows[0] : rows.reduce((a, b) => (Math.abs(b - lastRow) < Math.abs(a - lastRow) ? b : a));
+        lastRow = r;
+        pts.push(`${((c + 0.5) * 100) / COLS},${((r + 0.5) * 100) / ROWS}`);
+      }
+      setWinPath({ points: pts.join(' '), color: SYMBOL_KEY_COLOR[best.symbolId] ?? PALETTE.amber, id: keySeq.current++ });
+      duskwindAudio.cue('win_glow');
       setMessage(`${step.wins.length > 1 ? `${step.wins.length} wins` : `${best.ways} way${best.ways > 1 ? 's' : ''}`} · ${fmt(step.stepMultiple)}`);
       const tier = winTier(step.stepMultiple);
       if (tier) duskwindAudio.cue(tier === 'tier4' ? 'tier3' : tier);
       await wait(tier === 'tier3' || tier === 'tier4' ? 6 : 4);
       setWinCells(null);
+      setWinPath(null);
     };
 
     /** Spin some cells, then stop the columns one eighth note apart */
@@ -211,6 +243,7 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
       setBigWin(null);
       setBanner(null);
       setWinCells(null);
+      setWinPath(null);
       await waitMs(duskwindAudio.msToNextEighth());
       let prev: Step | null = null;
       let chimesSeen = 0;
@@ -221,6 +254,7 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
 
         if (step.event === 'spin' || step.event === 'fs_spin') {
           duskwindAudio.setState(isFree ? 'free' : 'spin');
+          setMode(isFree ? 'free' : 'idle');
           duskwindAudio.cue('spin_start');
           setMessage(isFree ? `Free spin ${step.freeSpin}` : 'Good luck');
           setLanterns([]);
@@ -240,6 +274,7 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
           await showWins(step);
         } else if (step.event === 'rise') {
           duskwindAudio.setState(isFree ? 'free' : 'respin');
+          setMode(isFree ? 'free' : 'respin');
           duskwindAudio.cue('lantern_rise');
           if (step.floated) duskwindAudio.cue('lantern_float');
           // Lanterns glide up one row; those on the top row float away
@@ -268,6 +303,7 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
           await showWins(step);
         } else if (step.event === 'fs_trigger') {
           duskwindAudio.setState('free');
+          setMode('free');
           setLanterns([]);
           setWinCells(new Set((step.scatters ?? []).map(([c, r]) => cellKey(c, r))));
           duskwindAudio.cue('fs_trigger');
@@ -301,6 +337,7 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
         setBigWin(null);
       }
       setFreeInfo(null);
+      setMode('idle');
       setMessage(total > 0 ? `You won ${fmt(total)}` : 'Lanterns rise and grow on every respin');
       duskwindAudio.setState('idle');
     };
@@ -329,6 +366,9 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
     '--dl-land': `${Math.round(u)}ms`,
     '--dl-pulse': `${Math.round(BEAT_MS)}ms`,
     '--dl-bob': `${Math.round(BEAT_MS * 4)}ms`,
+    '--dl-shine': `${Math.round(u * 3)}ms`,
+    '--dl-spark': `${Math.round(u * 4)}ms`,
+    '--dl-flicker': `${Math.round(BEAT_MS * 2)}ms`,
   } as CSSProperties;
   const lanternAt = new Set(lanterns.filter((l) => !l.floating).map((l) => cellKey(l.c, l.r)));
   const cellPct = 100 / COLS;
@@ -341,13 +381,38 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
       <Backdrop calm={reduced} />
 
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 44, color: PALETTE.mist, fontFamily: 'system-ui, sans-serif' }}>
-        <span style={{ fontSize: 12, opacity: 0.85 }}>{freeInfo ? `Free spin ${freeInfo.spin} · ${freeInfo.left} left` : '1024 ways'}</span>
+        <span style={{ fontSize: 12, opacity: 0.9, minWidth: 0 }}>
+          {freeInfo ? (
+            <>
+              Free spin {freeInfo.spin} · {freeInfo.left} left · <b style={{ color: PALETTE.amber }}>Drift ×{freeInfo.drift}</b>
+            </>
+          ) : (
+            '1024 ways · lanterns up to ×5'
+          )}
+        </span>
         <span aria-live="polite" style={{ fontSize: 'clamp(13px, 3.4vw, 18px)', fontWeight: 800, color: PALETTE.amber, textAlign: 'center', textShadow: '0 2px 8px #000' }}>
           {message}
         </span>
-        <span style={{ fontSize: 12, fontWeight: 800, color: freeInfo ? PALETTE.amber : PALETTE.mist, opacity: freeInfo ? 1 : 0.6 }}>
-          {freeInfo ? `Drift ×${freeInfo.drift}` : 'Up to ×5 lanterns'}
-        </span>
+        <button
+          type="button"
+          aria-pressed={musicOn}
+          aria-label={musicOn ? 'Turn background music off' : 'Turn background music on'}
+          onClick={() => duskwindAudio.setMusicOn(!musicOn)}
+          style={{
+            flex: 'none',
+            minHeight: 36,
+            padding: '0 12px',
+            borderRadius: 999,
+            border: `1px solid ${musicOn ? PALETTE.amber : '#ffffff40'}`,
+            background: musicOn ? `${PALETTE.amber}22` : '#00000055',
+            color: musicOn ? PALETTE.amber : PALETTE.mist,
+            font: '800 12px system-ui, sans-serif',
+            cursor: 'pointer',
+            boxShadow: musicOn ? `0 0 12px ${PALETTE.amber}55` : 'none',
+          }}
+        >
+          {musicOn ? '♪ Music on' : '♪ Music off'}
+        </button>
       </div>
 
       <div
@@ -367,6 +432,15 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
           boxShadow: `0 0 0 1px ${PALETTE.teal}33 inset, 0 12px 40px #000a, 0 0 28px ${PALETTE.amber}33`,
         }}
       >
+        {mode !== 'idle' && (
+          <div
+            className="dl-frameglow"
+            style={{
+              boxShadow: `0 0 26px 4px ${mode === 'free' ? PALETTE.rose : PALETTE.amber}aa, inset 0 0 22px ${mode === 'free' ? PALETTE.rose : PALETTE.amber}77`,
+              border: `2px solid ${mode === 'free' ? PALETTE.rose : PALETTE.amber}`,
+            }}
+          />
+        )}
         <div style={{ position: 'relative', width: '100%', height: '100%', display: 'grid', gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)`, gridAutoFlow: 'column', gap: '2%' }}>
           {grid.map((col, c) =>
             col.map((id, r) => {
@@ -395,9 +469,15 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
                   ) : isSpin ? (
                     <div style={{ position: 'absolute', inset: 0, opacity: 0.25 }} />
                   ) : lanternAt.has(k) || id === 'dl_lantern' ? null : (
-                    <div className={`${landed[c] ? 'dl-landed' : ''} ${isWin ? 'dl-win' : ''}`} style={{ position: 'absolute', inset: '6%' }}>
-                      <Glyph id={id} />
-                    </div>
+                    <>
+                      {isWin && (
+                        <div className="dl-halo" style={{ background: `radial-gradient(circle, ${SYMBOL_KEY_COLOR[id] ?? PALETTE.amber}66 0%, ${SYMBOL_KEY_COLOR[id] ?? PALETTE.amber}22 45%, transparent 72%)` }} />
+                      )}
+                      <div className={`${landed[c] ? 'dl-landed' : ''} ${isWin ? 'dl-win' : ''}`} style={{ position: 'absolute', inset: '6%' }}>
+                        <Glyph id={id} />
+                      </div>
+                      {isWin && <div key={winPath?.id} className="dl-shine" />}
+                    </>
                   )}
                 </div>
               );
@@ -422,12 +502,54 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
                   boxSizing: 'border-box',
                 }}
               >
-                <div className={`${winCells?.has(cellKey(l.c, l.r)) ? 'dl-win' : 'dl-bob'}`} style={{ width: '100%', height: '100%' }}>
+                <div
+                  className="dl-light"
+                  style={{
+                    // Brighter light as the multiplier grows
+                    background: `radial-gradient(circle, ${PALETTE.amber}${['33', '44', '55', '66', '80'][l.mult - 1] ?? '55'} 0%, ${PALETTE.amber}1a 40%, transparent 68%)`,
+                    mixBlendMode: 'screen',
+                  }}
+                />
+                <div className={`${winCells?.has(cellKey(l.c, l.r)) ? 'dl-win' : 'dl-bob'}`} style={{ position: 'relative', width: '100%', height: '100%' }}>
                   <Glyph id="dl_lantern" mult={l.mult} />
                 </div>
               </div>
             ))}
           </div>
+
+          {/* Win glow: a light trail through the best win and sparks from every winning cell */}
+          {winPath && (
+            <svg key={winPath.id} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'visible', filter: `drop-shadow(0 0 6px ${winPath.color})` }}>
+              <polyline className="dl-trail" points={winPath.points} pathLength={100} strokeDasharray="100" fill="none" stroke={winPath.color} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity={0.9} />
+              <polyline className="dl-trail" points={winPath.points} pathLength={100} strokeDasharray="100" fill="none" stroke="#ffffff" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            </svg>
+          )}
+          {winCells && !reduced && (
+            <div key={winPath?.id} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+              {[...winCells].slice(0, 20).flatMap((k) => {
+                const [c, r] = k.split(':').map(Number);
+                const color = SYMBOL_KEY_COLOR[grid[c]?.[r]] ?? PALETTE.amber;
+                return [0, 1, 2, 3, 4].map((i) => {
+                  const angle = (i / 5) * Math.PI * 2 + c + r;
+                  return (
+                    <span
+                      key={`${k}-${i}`}
+                      className="dl-spark"
+                      style={{
+                        left: `${(c + 0.5) * cellPct}%`,
+                        top: `${(r + 0.5) * rowPct}%`,
+                        background: color,
+                        boxShadow: `0 0 8px ${color}`,
+                        animationDelay: `${i * 40}ms`,
+                        ['--dx' as string]: `${Math.round(Math.cos(angle) * 34)}px`,
+                        ['--dy' as string]: `${Math.round(Math.sin(angle) * 34)}px`,
+                      }}
+                    />
+                  );
+                });
+              })}
+            </div>
+          )}
         </div>
 
         {banner && (
@@ -440,8 +562,13 @@ export default function Board({ result, turbo, muted = false, onDone }: Props) {
         )}
 
         {bigWin && (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(circle, #ffb84d33, #050310cc 70%)', borderRadius: 18 }}>
-            <div style={{ textAlign: 'center', animation: reduced ? undefined : `dl-pop ${Math.round(u * 2)}ms ease-out both` }}>
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(circle, #ffb84d33, #050310cc 70%)', borderRadius: 18, overflow: 'hidden' }}>
+            <div
+              className="dl-rays"
+              aria-hidden="true"
+              style={{ background: `repeating-conic-gradient(${PALETTE.amber}33 0deg 10deg, transparent 10deg 24deg)`, maskImage: 'radial-gradient(circle, #000 20%, transparent 68%)', WebkitMaskImage: 'radial-gradient(circle, #000 20%, transparent 68%)' }}
+            />
+            <div style={{ position: 'relative', textAlign: 'center', animation: reduced ? undefined : `dl-pop ${Math.round(u * 2)}ms ease-out both` }}>
               <div style={{ fontWeight: 900, fontSize: 'clamp(22px, 6vw, 46px)', color: PALETTE.rose, textShadow: '0 3px 0 #000', fontFamily: 'system-ui, sans-serif' }}>{bigWin.label}</div>
               <div style={{ fontWeight: 900, fontSize: 'clamp(34px, 11vw, 84px)', color: PALETTE.amber, textShadow: `0 0 30px ${PALETTE.amber}, 0 4px 0 #000`, fontFamily: 'system-ui, sans-serif', fontVariantNumeric: 'tabular-nums' }}>
                 {fmt(bigWin.value)}
