@@ -36,6 +36,8 @@ interface Props {
   onToggleMute: () => void;
   onToggleTurbo: () => void;
   onRecordSpin: (entry: Omit<SpinHistoryEntry, 'id' | 'timestamp'>) => void;
+  /** HourDrop wallet mode: hourdrop.online decides the spin and moves the money. Wins over `provider`. */
+  remotePlay?: (slotId: GuideSlotId, bet: number) => Promise<{ outcome: any; win: number; balance: number }>;
 }
 
 /** Uniform number in [0, 1) from the browser's secure generator, for demo play */
@@ -73,8 +75,11 @@ export default function GuideCabinet(props: Props) {
     try {
       let next: any;
       let paid: number;
-      if (provider) {
-        const res = await placeServerBet({ gameId: slotId, amount: bet });
+      if (props.remotePlay || provider) {
+        const res = props.remotePlay
+          ? await props.remotePlay(slotId, bet)
+          : await placeServerBet({ gameId: slotId, amount: bet });
+        if (!res.outcome?.steps) throw new Error('Round data missing. Check your balance on HourDrop.');
         next = res.outcome;
         paid = res.win;
         props.onBalanceChange(cents(res.balance - paid - balance));

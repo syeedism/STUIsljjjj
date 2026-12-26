@@ -15,6 +15,8 @@ import './hd.css';
 import GameTile from '../GameTile';
 import WalletPicker, { type SideWallet, type WalletId } from './WalletPicker';
 import { startScene } from '../startScene';
+import GuideCabinet from '../slots/GuideCabinet';
+import { GUIDE_META, isGuideSlot, type GuideSlotId } from '../slots';
 
 const SLOTS = ['iron-megaways', 'solar-hive', 'vault-breaker', 'forge-reactor', 'neon-drum'] as const;
 
@@ -26,6 +28,8 @@ interface Session {
   rain?: SideWallet;
   bonus?: SideWallet;
   fairness: { serverSeedHash: string; clientSeed: string; nonce: number };
+  /** Studio slots HourDrop plays through the studio's live engine. Older HourDrop builds leave it out. */
+  liveGames?: string[];
 }
 
 interface Played extends Session {
@@ -43,6 +47,9 @@ export default function HourDropApp() {
   const [muted, setMuted] = useState(() => slotAudio.isMuted());
   const [held, setHeld] = useState(0);
   const pending = useRef<Played | null>(null);
+  // Guide slots keep their own running balance while open; HourDrop's latest snapshot is applied on leaving
+  const [liveBalance, setLiveBalance] = useState<number | null>(null);
+  const latest = useRef<Played | null>(null);
   slotAudio.setMuted(muted);
   const scene = useRef<HTMLCanvasElement>(null);
   const atHome = Boolean(session) && !error && !game;
@@ -85,6 +92,12 @@ export default function HourDropApp() {
     [play, bet]
   );
 
+  const remotePlay = useCallback(async (gameId: GuideSlotId, amount: number) => {
+    const res = await hourdrop<Played>('/api/studio/play', { gameId, betAmount: amount, params: {} });
+    latest.current = res;
+    return { outcome: res.data?.round, win: res.payout, balance: res.balance };
+  }, []);
+
   // The shown balance changes only after the animation, so it does not give the result away
   const onRoundDone = useCallback(() => {
     if (pending.current) setSession(pending.current);
@@ -122,6 +135,32 @@ export default function HourDropApp() {
     onRoundDone,
   };
 
+  if (game && isGuideSlot(game)) {
+    const leave = () => {
+      if (latest.current) setSession(latest.current);
+      latest.current = null;
+      setLiveBalance(null);
+      setGame(null);
+    };
+    return (
+      <GuideCabinet
+        key={game}
+        slotId={game}
+        provider={false}
+        remotePlay={remotePlay}
+        balance={liveBalance ?? session.balance}
+        bet={bet}
+        muted={muted}
+        turbo={turbo}
+        onBackToLobby={leave}
+        onBalanceChange={(d) => setLiveBalance((b) => Math.round(((b ?? session.balance) + d) * 100) / 100)}
+        onBetChange={shared.onBetChange}
+        onToggleMute={shared.onToggleMute}
+        onToggleTurbo={shared.onToggleTurbo}
+        onRecordSpin={() => undefined}
+      />
+    );
+  }
   if (game === 'golden-keno') return <KenoCabinet {...shared} onPlay={onKenoPlay} />;
   if (game) return <PatternSlotCabinet key={game} {...shared} slot={getSlotById(game)!} onPlay={onSlotPlay} />;
 
@@ -147,6 +186,9 @@ export default function HourDropApp() {
             <GameTile key={id} id={id} title={getSlotById(id)!.title} onClick={() => setGame(id)} />
           ))}
           <GameTile id="golden-keno" title="Golden Keno" onClick={() => setGame('golden-keno')} />
+          {(session.liveGames ?? []).filter(isGuideSlot).map((id) => (
+            <GameTile key={id} id={id} title={GUIDE_META[id].title} onClick={() => setGame(id)} />
+          ))}
         </div>
         <p className="break-all text-xs text-slate-500">
           Provably fair · seed hash {session.fairness.serverSeedHash} · next nonce {session.fairness.nonce}
